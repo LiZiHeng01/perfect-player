@@ -15,6 +15,7 @@
   const sample = p => totals[p.espnId];
   const avg = (p,k) => sample(p) ? (sample(p)[k]/sample(p).games).toFixed(1) : '—';
   const shortName = p => p.cname.replaceAll('-', '·');
+  const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\s.·’'\u0300-\u036f-]/g,'');
   const pic = p => `<img class="portrait" alt="" src="${p.photoLocal}" loading="lazy">`;
   const shuffle = list => {
     const result = list.slice();
@@ -41,7 +42,21 @@
   }
   function lobby() {
     const manager=readProgress('manager'), quiz=readProgress('quiz');
+    const ongoing=key=>{
+      const s=readProgress(key);
+      return s?.snapshot===meta.fetchedAt && s.run;
+    };
+    const blind=ongoing('blind'),draft=ongoing('draft'),daily=ongoing('daily');
+    const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
     const photo=(id,team)=>byId.get(id)?.photoLocal || NBA2K_DATA[team][0].photoLocal;
+    const additions=[
+      ['BLIND FIVE','随机球队盲选','五支随机球队，<br>你能拿下多少胜？','?mode=blind','assets/images/Player/historical-nba/allen-iverson.png',
+        blind?.pool?(blind.games?.length?'查看战绩':'继续盲选'):'抽取球队'],
+      ['WHO AM I','猜猜我是谁','利用五条线索，<br>八次猜出一名球员。','?mode=guess',null,
+        daily?.date===today && daily.attempts?.length ? '今日挑战' : '开始推理'],
+      ['DRAFT DUEL','双人选秀大战','同屏轮流选人，<br>七场四胜定冠军。','?mode=draft','assets/images/Player/historical-nba/kobe-bryant.png',
+        draft?.pool?'回到对局':'双人开局']
+    ];
     const modes = [
       ['CAREER','生涯模式','抽取 13 项属性，<br>从选秀打到退役。','nba-perfect-player.html',photo(201939,'GSW'),'进入生涯'],
       ['LEGENDS','巨星模式','从名人堂球员中抽卡，<br>每季加速成长。','nba-perfect-player.html?mode=superstar','assets/images/Player/historical-nba/michael-jordan.png','挑战传奇'],
@@ -50,12 +65,14 @@
       ['HIGHER OR LOWER','数据竞猜','看球员猜场均，<br>十题能答对几道？','?mode=quiz',photo(1628983,'OKC'),
         quiz?.snapshot===meta.fetchedAt && quiz.run?.answers?.length ? (quiz.run.index===10?'查看成绩':'继续竞猜') : '开始竞猜']
     ];
-    main.innerHTML = heading('GAME ROOM   /   '+meta.season,'完美球员','四种玩法独立存档。生涯和巨星按赛季保存，组队和竞猜随时续玩。') +
-      `<div class="modes">${modes.map(([tag,title,desc,href,photo,cta]) =>
-        `<a class="mode" href="${href}">
-          <span class="mode-tag">${tag}</span><h2>${title}</h2><p>${desc}</p>
-          <span class="cta">${cta} <span>→</span></span><img src="${photo}" alt="">
-        </a>`).join('')}</div>
+    const cards=list=>list.map(([tag,title,desc,href,photo,cta]) =>
+      `<a class="mode" href="${href}">
+        <span class="mode-tag">${tag}</span><h2>${title}</h2><p>${desc}</p>
+        <span class="cta">${cta} <span>→</span></span>${photo?`<img src="${photo}" alt="">`:'<span class="mystery" aria-hidden="true">?</span>'}
+      </a>`).join('');
+    main.innerHTML = heading('GAME ROOM   /   '+meta.season,'完美球员','七种玩法独立存档。生涯和巨星按赛季保存，其他玩法随时续玩。') +
+      `<h2 class="shelf">本期新玩法</h2><div class="modes new-modes">${cards(additions)}</div>
+        <h2 class="shelf">经典玩法</h2><div class="modes">${cards(modes)}</div>
         <a class="data-link panel" href="?mode=players"><span><b>${meta.season} 球员资料库</b>
         <small>30 支球队 · ${meta.players} 人 · ${meta.generated} 更新</small></span><strong>查看数据 →</strong></a>`;
   }
@@ -79,7 +96,6 @@
       views.forEach(v=>v.setAttribute('aria-pressed',String(b===v)));
       filter();
     });
-    const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\s.·’'\u0300-\u036f-]/g,'');
     function filter() {
       const q=normalize(input.value);
       const visible=players.filter(p=>(!team.value || team.value===p.team) && normalize(p.name+p.cname).includes(q));
@@ -272,7 +288,9 @@
     });
   }
 
-  if (mode==='players') directory();
+  const pickup=['blind','draft','guess'].includes(mode);
+  if (pickup) window.mountPickup({mode,main,meta,teamNames,shortName,pic,heading,button,on,page,normalize,readProgress});
+  else if (mode==='players') directory();
   else if (mode==='quiz') quiz();
   else if (mode==='gm') manager();
   else lobby();
@@ -280,7 +298,7 @@
   // A page restored by browser Back can predate a newer save on the same site.
   window.addEventListener('pageshow',event=>{
     if (!event.persisted) return;
-    if (mode==='gm' || mode==='quiz') location.reload();
+    if (mode==='gm' || mode==='quiz' || pickup) location.reload();
     else if (mode!=='players') lobby();
   });
 })();

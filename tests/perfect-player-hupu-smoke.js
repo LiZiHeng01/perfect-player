@@ -194,7 +194,7 @@ async function main() {
     });
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForSelector('.modes .mode');
-    assert.equal(await page.locator('.modes .mode').count(),4);
+    assert.equal(await page.locator('.modes .mode').count(),7);
     await page.click('a[href="nba-perfect-player.html"]');
     await page.waitForURL(/\/nba-perfect-player\.html(?:[?#]|$)/, { timeout: 10000 });
     await page.waitForSelector('#screen-menu.active');

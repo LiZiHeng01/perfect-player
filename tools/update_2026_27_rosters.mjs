@@ -434,9 +434,9 @@ async function main() {
     const updated = html.replace(/src="(assets\/js\/[^"?]+\.js)(?:\?v=\d+)?"/g,(match,src) => {
       if (!files.has(path.join(ROOT,src))) return match;
       referenced++;
-      return 'src="'+src+'?v='+version+'"';
+      return 'src="'+src+'?v='+version+(src==='assets/js/build-cards.js'?'2':'')+'"';
     });
-    assert.equal(referenced,page===HTML_PATH?4:2,'Missing data scripts in '+page);
+    assert.equal(referenced,page===HTML_PATH?4:3,'Missing data scripts in '+page);
     if (html!==updated) files.set(page,updated);
   }
   if (!DRY_RUN) {

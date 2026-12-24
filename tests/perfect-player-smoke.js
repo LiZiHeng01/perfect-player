@@ -2,7 +2,7 @@
 
 /**
  * 完美球员模式浏览器冒烟测试
- * 四种模式隔离、数据来源、新玩法完整局、赛季模拟和读档回归
+ * 大厅、存档隔离、数据来源、组队和竞猜完整局、赛季模拟与读档回归
  */
 
 const assert = require('node:assert/strict');
@@ -85,29 +85,31 @@ async function main() {
   assert.ok(chromePath, 'Chrome or Edge executable should exist');
 
   fs.mkdirSync(path.join(root,'output'),{recursive:true});
-  const server=spawn('python',['tools/serve.py',String(port)],{cwd:root,windowsHide:true,stdio:'ignore'});
-  const url='http://127.0.0.1:'+port+'/';
+  const published=process.argv.includes('--published');
+  const server=published?null:spawn('python',['tools/serve.py',String(port)],{cwd:root,windowsHide:true,stdio:'ignore'});
+  const url=published?'https://liziheng01.github.io/perfect-player/':'http://127.0.0.1:'+port+'/';
   let browser;
   try {
-    await waitForHttp(url);
+    if(!published) await waitForHttp(url);
     browser=await chromium.launch({executablePath:chromePath,headless:true});
     const page=await browser.newPage({viewport:{width:390,height:844}});
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,200));});
     page.on('response',r=>{if(r.status()>=400) errors.push(r.url());});
-    page.setDefaultTimeout(8000);
+    page.setDefaultTimeout(published?45000:10000);
     const snapshot=require('../assets/data/nba-2026-27-espn-rosters.json');
     const players=Object.values(snapshot.teams).flat();
     const storage=key=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
     const visit=async route=>{
       await page.goto(url+route);
+      assert.equal(await page.evaluate(()=>window.NBA_2026_27_ROSTERS_META?.fetchedAt),snapshot._meta.fetchedAt);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow at '+route);
     };
-    const capture=name=>page.screenshot({path:path.join(root,'output',name+'.png'),fullPage:true});
+    const capture=name=>page.screenshot({path:path.join(root,'output',(published?'published-':'')+name+'.png'),fullPage:true});
     await visit('');
     await capture('mobile-lobby');
-    assert.equal(await page.locator('.mode').count(),4);
+    assert.equal(await page.locator('.mode').count(),7);
     await page.setViewportSize({width:1260,height:900});
     await visit('');
     await capture('desktop-lobby');
@@ -170,6 +172,8 @@ async function main() {
     assert.equal((await storage(quiz)).run.answers.length,0);
     assert.equal((await storage(quiz)).best,10);
     const replay=await storage(quiz);
+    const pickup=await require('./pickup-browser')({page,visit,storage,capture});
+    const otherSaves=await Promise.all(pickup.rounds.map(storage));
 
     // Exercise the real tactics dialog, including non-automated mode, with season events disabled.
     await page.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false}));
@@ -330,11 +334,12 @@ async function main() {
     });
     assert.deepEqual(await storage(gm),completed);
     assert.deepEqual(await storage(quiz),replay);
+    assert.deepEqual(await Promise.all(pickup.rounds.map(storage)),otherSaves);
     assert.deepEqual(errors,[]);
-    console.log({modes:4,quiz:10,gm:5,players:players.length,season,errors});
+    console.log({url,lobbyModes:7,quiz:10,gm:5,pickup,players:players.length,season,errors});
   } finally {
     if(browser)await browser.close();
-    server.kill();
+    server?.kill();
   }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
