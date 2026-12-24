@@ -109,7 +109,7 @@ async function main() {
     const capture=name=>page.screenshot({path:path.join(root,'output',(published?'published-':'')+name+'.png'),fullPage:true});
     await visit('');
     await capture('mobile-lobby');
-    assert.equal(await page.locator('.mode').count(),7);
+    assert.equal(await page.locator('.mode').count(),10);
     await page.setViewportSize({width:1260,height:900});
     await visit('');
     await capture('desktop-lobby');
@@ -174,6 +174,8 @@ async function main() {
     const replay=await storage(quiz);
     const pickup=await require('./pickup-browser')({page,visit,storage,capture});
     const otherSaves=await Promise.all(pickup.rounds.map(storage));
+    const eight=await require('./eight-browser')({page,visit,storage,capture});
+    const newSaves=await Promise.all(eight.rounds.map(storage));
 
     // Exercise the real tactics dialog, including non-automated mode, with season events disabled.
     await page.addInitScript(()=>Object.defineProperty(navigator,'webdriver',{get:()=>false}));
@@ -335,8 +337,9 @@ async function main() {
     assert.deepEqual(await storage(gm),completed);
     assert.deepEqual(await storage(quiz),replay);
     assert.deepEqual(await Promise.all(pickup.rounds.map(storage)),otherSaves);
+    assert.deepEqual(await Promise.all(eight.rounds.map(storage)),newSaves);
     assert.deepEqual(errors,[]);
-    console.log({url,lobbyModes:7,quiz:10,gm:5,pickup,players:players.length,season,errors});
+    console.log({url,lobbyModes:10,quiz:10,gm:5,pickup,eight,players:players.length,season,errors});
   } finally {
     if(browser)await browser.close();
     server?.kill();

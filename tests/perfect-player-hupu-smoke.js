@@ -194,7 +194,7 @@ async function main() {
     });
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForSelector('.modes .mode');
-    assert.equal(await page.locator('.modes .mode').count(),7);
+    assert.equal(await page.locator('.modes .mode').count(),10);
     await page.click('a[href="nba-perfect-player.html"]');
     await page.waitForURL(/\/nba-perfect-player\.html(?:[?#]|$)/, { timeout: 10000 });
     await page.waitForSelector('#screen-menu.active');
@@ -871,6 +871,7 @@ async function main() {
       return historical.map(player => ({ name: player.name, label: player._sourceLabel, photo: player._photoLocal, peak: player._historicalPeak, peakRating: player._peakRating }));
     });
     assert.equal(historicalList.length, 5, '每队历史惊喜池应有五名球员');
+    assert.equal(historicalList.find(p=>p.name==='Kobe Bryant').label,'跨赛季巅峰');
     assert.ok(historicalList.every(player => player.label && player.photo), '历史球员应有赛季与本地头像');
     assert.ok(historicalList.every(player => player.peak && player.peakRating > 0), '历史候选必须显式使用巅峰标记');
     assert.equal(await page.locator('.bp-detail').evaluateAll(nodes => nodes.filter(node => /名人堂惊喜|近代全明星惊喜/.test(node.textContent)).length), 5, '历史候选应显式标注惊喜层级');

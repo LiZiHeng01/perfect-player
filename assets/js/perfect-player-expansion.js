@@ -842,7 +842,7 @@
         pos: r.pos,
         rating: r.peakRating || r.rating,
         photo: r.photoLocal || r.fallbackPhotoLocal || '',
-        era: (r.source && r.source.label) || '',
+        era: r.source?.code===19 ? '跨赛季巅峰' : (r.source && r.source.label) || '',
         tier: r.historicalTier || ''
       }));
     });

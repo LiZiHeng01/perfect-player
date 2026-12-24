@@ -165,8 +165,9 @@
       STR: clamp(attrs.strength, 35, 99),
       CLU: clamp((Number(player.rating) || 70) + clutchBoost, 35, 99),
       _sourceKind: historical ? 'historical' : 'current',
-      _sourceYear: player.source ? player.source.year : 2025,
-      _sourceLabel: player.source ? player.source.label : '2025-26',
+      // rosters19 is a composite legends table, not a single season.
+      _sourceYear: player.source?.code===19 ? null : player.source?.year,
+      _sourceLabel: player.source?.code===19 ? '跨赛季巅峰' : player.source?.label || '历史巅峰',
       _historicalTier: player.historicalTier || '',
       _historicalPeak: !!player.historicalPeak,
       _peakRating: Number(player.peakRating || player.rating || 0),

@@ -50,7 +50,7 @@
     const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
     const photo=(id,team)=>byId.get(id)?.photoLocal || NBA2K_DATA[team][0].photoLocal;
     const additions=[
-      ['BLIND FIVE','随机球队盲选','五支随机球队，<br>你能拿下多少胜？','?mode=blind','assets/images/Player/historical-nba/allen-iverson.png',
+      ['BLIND FIVE','随机球队盲选','五支随机球队，<br>你能拿下多少胜？','?mode=blind','assets/images/Player/historical-nba/shaquille-o-neal.png',
         blind?.pool?(blind.games?.length?'查看战绩':'继续盲选'):'抽取球队'],
       ['WHO AM I','猜猜我是谁','利用五条线索，<br>八次猜出一名球员。','?mode=guess',null,
         daily?.date===today && daily.attempts?.length ? '今日挑战' : '开始推理'],
@@ -70,8 +70,23 @@
         <span class="mode-tag">${tag}</span><h2>${title}</h2><p>${desc}</p>
         <span class="cta">${cta} <span>→</span></span>${photo?`<img src="${photo}" alt="">`:'<span class="mystery" aria-hidden="true">?</span>'}
       </a>`).join('');
-    main.innerHTML = heading('GAME ROOM   /   '+meta.season,'完美球员','七种玩法独立存档。生涯和巨星按赛季保存，其他玩法随时续玩。') +
-      `<h2 class="shelf">本期新玩法</h2><div class="modes new-modes">${cards(additions)}</div>
+    const special=[
+      ['ONE ON ONE','球星单挑','8 号科比首发，<br>攻防轮换抢 11 分。','?mode=solo', 'assets/images/Player/historical-nba/allen-iverson.png',
+        ongoing('solo')?.started?'回到球场':'选择对手'],
+      ['HOOPS GRID','球员九宫格','球队交叉场均数据，<br>填入九名不同球员。','?mode=grid',photo(2544,'LAL'),
+        ongoing('grid')?'回到题板':'开始填格']
+    ];
+    main.innerHTML = heading('GAME ROOM   /   '+meta.season,'完美球员','十种玩法独立存档。生涯和巨星按赛季保存，其他玩法随时续玩。') +
+      `<div class="modes featured">
+        <a class="mode eight-hero" href="?mode=clutch">
+          <span class="mode-tag"><b>#8</b> KOBE BRYANT　/　1996 – 2006</span>
+          <h2>最后 <em>24</em> 秒</h2><p>把球交给 8 号科比。<br>八道关卡，最后一攻由你定。</p>
+          <span class="cta">${ongoing('clutch')?'继续挑战':'进入挑战'} <span>→</span></span>
+          <span class="eight-number" aria-hidden="true">8</span>
+        </a>
+        ${cards(special)}
+      </div>
+      <h2 class="shelf">快速挑战</h2><div class="modes new-modes">${cards(additions)}</div>
         <h2 class="shelf">经典玩法</h2><div class="modes">${cards(modes)}</div>
         <a class="data-link panel" href="?mode=players"><span><b>${meta.season} 球员资料库</b>
         <small>30 支球队 · ${meta.players} 人 · ${meta.generated} 更新</small></span><strong>查看数据 →</strong></a>`;
@@ -289,7 +304,10 @@
   }
 
   const pickup=['blind','draft','guess'].includes(mode);
-  if (pickup) window.mountPickup({mode,main,meta,teamNames,shortName,pic,heading,button,on,page,normalize,readProgress});
+  const eight=['clutch','solo','grid'].includes(mode);
+  const ui={mode,main,meta,teamNames,shortName,pic,heading,button,on,page,normalize,readProgress};
+  if (eight) window.mountEight(ui);
+  else if (pickup) window.mountPickup(ui);
   else if (mode==='players') directory();
   else if (mode==='quiz') quiz();
   else if (mode==='gm') manager();
@@ -298,7 +316,7 @@
   // A page restored by browser Back can predate a newer save on the same site.
   window.addEventListener('pageshow',event=>{
     if (!event.persisted) return;
-    if (mode==='gm' || mode==='quiz' || pickup) location.reload();
+    if (mode==='gm' || mode==='quiz' || pickup || eight) location.reload();
     else if (mode!=='players') lobby();
   });
 })();

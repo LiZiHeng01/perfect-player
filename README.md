@@ -4,6 +4,9 @@
 
 | 玩法 | 规则 | 何时保存 |
 | --- | --- | --- |
+| [最后 24 秒](index.html?mode=clutch) | 带领 8 号科比挑战八个关键回合，决定战术、出手时机和防守策略。集齐八胜解锁纪念卡 | 每次操作后，切换关卡保留通关记录 |
+| [球星单挑](index.html?mode=solo) | 默认 8 号科比对艾弗森，可更换双方球员。与电脑轮流攻防，先到 11 分获胜 | 更换球员和每个攻防回合后 |
+| [球员九宫格](index.html?mode=grid) | 选“8 号年代”或“现役赛季”，用九位不同球员填满球队和统计条件交叉的九格 | 每次选择后，两套题库分别记录最高分 |
 | [随机球队盲选](index.html?mode=blind) | 每轮抽一支球队，锁定一名球员和一个位置。每局可换队两次，选齐五人后选择战术，模拟 82 场比赛 | 换队、锁定位置、确定战术和赛季结算后 |
 | [猜猜我是谁](index.html?mode=guess) | 八次内猜出现役球员。根据球队、分区、游戏主位置、年龄和身高推理，可筛选符合线索的球员 | 每次猜测后，每日一题和[无限练习](index.html?mode=guess&play=free)独立记录 |
 | [双人选秀大战](index.html?mode=draft) | 两人共用一台设备，轮流选人。开局可各禁一人，选齐后按七场四胜制逐场对战 | 禁用、签约、切换战术和每场比赛后 |
@@ -30,7 +33,17 @@ python tools/serve.py
 - 角色、球探点、成就、收藏、结局、历史榜单各自独立。以前共用的记录保留在生涯，巨星模式为这些记录使用 `superstar_` 前缀。
 - 各短局玩法使用独立键。限薪组队和数据竞猜为 `pp_manager_v1`、`pp_quiz_v1`，盲选和双人选秀为 `pp_blind_v1`、`pp_draft_v1`，猜球员的两个模式为 `pp_daily_v1`、`pp_freeguess_v1`。更新数据快照后短局重开，历史成绩保留。
 
-## 三种新玩法的细则
+- 最后 24 秒、球星单挑和球员九宫格分别保存到 `pp_clutch_v1`、`pp_solo_v1`、`pp_grid_v1`。
+
+## 科比的 8 号年代
+
+- **最后 24 秒**的前两关取材于 [2006 年湖人对太阳的第四场](https://www.nba.com/lakers/news/160203_mambamuseum)，分别从加时剩 6.1 秒和第四节剩 7.9 秒开始。后六关使用虚构开局。所有战术概率和赛果都是模拟值。思考时不走表，打平后用一次 5 秒决胜球定输赢。
+- **球星单挑**中的科比采用项目 [2005–06 游戏名单](assets/data/rosters13.csv) 的评分，其他历史球员各保留一张总评最高的卡。突破、中投各得 1 分，远投得 2 分。体能、重复动作和对手防守会影响命中率。认输计一负。
+- **球员九宫格**每格 10 分，答错扣 5 分，第三次答错后揭晓参考答案。提示会代填一格，该格不计分。若当前选择会让其余格子无解，可以免费换人。每格可查球队、赛季和对应场均值。切换题库会重开当前题板。
+- 历史题库提取自[仓库的逐季统计](assets/data/historical/)，覆盖 1996–97 至 2005–06 赛季。仅纳入可匹配历史卡且单季为同队出场至少 20 场的常规赛记录，共 59 人、377 条。现役题库按快照当天的球队及当季场均出题，要求出场至少 10 场，包含转队前数据。
+- 这三个页面下方均可展开“8 号档案”，查阅[科比十季常规赛数据](https://www.nba.com/lakers/history/alumni/kobe-bryant)和[单场 81 分的比赛报道](https://www.nba.com/lakers/news/kobe_history_060123.html)。[8 号球衣扣篮照](https://commons.wikimedia.org/wiki/File:Kobe_Bryant_dunk.jpg)拍摄于 2005 年 10 月，摄影 Cpl. Megan Stiner，美国海军陆战队，公有领域。
+
+## 快速挑战的细则
 
 - **随机球队盲选**可从现役或历史巅峰卡池选人，可选主位置和副位置。已出现的球队不会重抽，不能重复选择同一人。模拟赛程包含 41 个主场、41 个客场，30 支现役球队各交手两至三次。玩家签下的球员从对手阵容中排除。
 - **猜猜我是谁**每天北京时间零点换题。同一快照的每日答案一致。箭头指向目标值，例如年龄向上意味着目标年龄更大。复制战绩只包含结果和线索，不含球员姓名。无限练习独立统计连胜。
@@ -79,6 +92,8 @@ node tests/season-data.mjs
 ```powershell
 node tests/season-data.mjs
 node tests/pickup-engine.js
+node tools/build-eight-era.mjs --check
+node tests/eight-engine.mjs
 node tests/current-ratings-simulation.js
 node tests/perfect-player-sixthman-regression.js
 node tests/perfect-player-smoke.js --port 8185
@@ -86,7 +101,7 @@ node tests/perfect-player-hupu-smoke.js --port 8182
 node tests/perfect-player-expansion-smoke.js --port 8183
 ```
 
-`perfect-player-smoke.js` 覆盖七种玩法的进度隔离、短局结算、真实场均、完整常规赛、关键比赛、附加赛、写入失败重试和旧存档兼容。常规赛测试禁用随机事件并设置三场伤停，便于逐场核对数据。浏览器截图输出在 `output/` 下。发布后可用 `node tests/perfect-player-smoke.js --published` 在独立的浏览器环境验证线上版本。
+`perfect-player-smoke.js` 覆盖十种玩法的进度隔离、短局结算、真实场均、完整常规赛、关键比赛、附加赛、写入失败重试和旧存档兼容。常规赛测试禁用随机事件并设置三场伤停，便于逐场核对数据。浏览器截图输出在 `output/` 下。发布后可用 `node tests/perfect-player-smoke.js --published` 在独立的浏览器环境验证线上版本。
 
 ## 生涯和巨星的扩展玩法
 

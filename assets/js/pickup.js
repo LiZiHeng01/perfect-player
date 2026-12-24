@@ -27,7 +27,7 @@ window.createPickup = function createPickup(league, cards, random = Math.random)
       const a=p.attrs;
       const roles=[...new Set([positions[p.pos-1],positions[p.pos2-1]].filter(Boolean))];
       return {id:'h'+p.uid,nbaId:p.nbaId,name:p.nameEn,cname:p.nameCn,roles,team:code,photoLocal:p.photoLocal,
-        ovr:p.rating,threePT:a.shotExt,PAS:a.pass,FIN:Math.round((a.shotInt+a.physique)/2),REB:a.reb,
+        ovr:p.rating,threePT:a.shotExt,MID:a.shotInt,PAS:a.pass,FIN:Math.round((a.shotInt+a.physique)/2),REB:a.reb,
         PDEF:Math.round((a.stl+a.speed)/2),IDEF:Math.round((a.blk+a.reb)/2),ATH:Math.round((a.speed+a.physique)/2)};
     });
   }).sort(rank);
@@ -212,7 +212,7 @@ window.createPickup = function createPickup(league, cards, random = Math.random)
       (!solved(r) || r.attempts.at(-1)===r.target) &&
       (daily ? r.date===day() && dailyId(r.date)===r.target : r.date===null);
   }
-  return {positions,strategies,player,current,poolNames,strength,wins,choices,blindStart,reroll,lock,season,validBlind,
+  return {positions,strategies,player,current,historical,poolNames,strength,wins,choices,blindStart,reroll,lock,season,validBlind,
     draftStart,available,draftPick,playNext,lineup,turn,banning,finished,validDraft,
     day,clues,solved,ended,guessStart,guess,remaining,validGuess};
 };

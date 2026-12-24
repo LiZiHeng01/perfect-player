@@ -1,0 +1,180 @@
+.featured{grid-template-columns:1.65fr 1fr;gap:16px;margin-top:20px}
+.featured .mode{min-height:182px;padding:18px 20px}
+.featured .mode h2{font-size:24px;margin:4px 0}
+.featured .mode p{font-size:14px;line-height:1.55;margin-bottom:12px}
+.featured .mode img{right:-9%;width:61%}
+.featured .mode:nth-child(2){--card:#743335;--accent:#ffcb98}
+.featured .mode:nth-child(3){--card:#174c55;--accent:#9ef3dc}
+.featured .eight-hero{
+  grid-row:span 2;--card:#211339;--accent:#ffcf51;justify-content:center;padding:30px;
+  background:linear-gradient(90deg,#201333 0%,#30134ee8 30%,#351a56b8 46%,#2d16492b 72%,transparent 90%),
+    url('../images/kobe-8-hawaii-2005.jpg') right 38% / 76% auto no-repeat,#211339
+}
+.featured .eight-hero::before{inset:auto 0 0;width:100%;height:6px;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;background:linear-gradient(100deg,#ffce53 55%,#fff 55% 56%,#7042ad 56%)}
+.featured .eight-hero::after{display:none}
+.featured .eight-hero h2{font-size:40px;line-height:1.1;letter-spacing:-1.5px;margin:14px 0}
+.featured .eight-hero h2 em{color:var(--accent);font:italic 1000 1.2em Arial;letter-spacing:-3px}
+.featured .eight-hero p{font-size:15px;max-width:63%;text-wrap:pretty;line-height:1.7}
+.featured .eight-hero .cta{margin-top:19px}
+.eight-hero .mode-tag{display:flex;align-items:center;gap:8px;letter-spacing:1px}
+.eight-hero .mode-tag b{font:italic 900 18px/1 Arial;background:#ffd05b;color:#311747;letter-spacing:-1px;padding:5px 8px;border-radius:6px}
+.eight-medal{background:linear-gradient(90deg,#2f1449 17%,#381f58e0 49%,#32194500 82%),url('../images/kobe-8-hawaii-2005.jpg') right 36%/57% auto no-repeat,#2f1449;color:#ffd064;border:3px double #ffbd39;display:grid;align-content:center;min-height:180px;padding:5%;margin-top:16px;border-radius:16px;gap:8px}
+.eight-medal b{color:white;font:900 clamp(20px,4vw,36px)/1 Arial}
+.eight-medal em{font-size:1.8em;color:#ffd064}
+.eight-medal span{font:bold 11px/1.4 Arial;letter-spacing:.8px}
+.eight-number{position:absolute;left:-5%;bottom:-26%;font:1000 415px/1 Arial;color:transparent;-webkit-text-stroke:2px #ffffff13;z-index:-1}
+.eight{--grape:#351950;--gold:#ffd05b;--berry:#562b76;max-width:850px}
+.eight h1{font-size:clamp(32px,5vw,42px)}
+.eight .intro{margin:22px 0}
+.eight .tag{color:#67328d}
+.eight .intro p,.eight p,.eight summary{font-size:15px}
+.eight h2{font-size:20px}
+.eight .primary,.eight button[aria-pressed=true]{background:var(--grape);color:white;border-color:var(--grape)}
+.eight button:hover:not(:disabled){border-color:#945123}
+.eight button:disabled{opacity:.58}
+.eight a{text-decoration:underline;text-underline-offset:3px}
+.eight-archive,.grid-proof{font-size:14px}
+.eight summary{font-weight:700;cursor:pointer}
+.eight-archive table{margin:14px 0;width:100%;font-variant-numeric:tabular-nums;text-align:right;border-collapse:collapse}
+.eight-archive caption{color:var(--muted);padding:8px 0}
+.eight-archive tr{border-bottom:1px solid var(--line)}
+.eight-archive th,.eight-archive td{padding:7px}
+.eight-archive td:first-child,.eight-archive th:first-child{text-align:left}
+.eight-archive tr:last-child td{background:#ffefc3;color:var(--grape);font-weight:800}
+.era-lead,.stage-header,.clock-top,.clock-bottom,.record8,.player-top,.switches,.stage-list{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.era-lead{margin-top:12px}
+.era-lead>span{background:var(--grape);color:#fff4d1;min-width:82px;height:88px;display:grid;place-items:center;border-radius:8px;font:bold 12px/1 Arial;letter-spacing:1px;padding-top:10px;border-bottom:4px solid #f8b732}
+.era-lead b{font:1000 52px/.95 Arial;color:var(--gold);-webkit-text-stroke:1px white}
+.stage-header{margin:12px 0}
+.stage-list,.switches{gap:7px}
+.stage-list button,.switches button{min-width:0;flex:1;padding:7px 2px;color:var(--grape);font-size:15px}
+.stage-list button{color:#326154;font-size:18px}
+.clock-panel,.record8,.player8{border-radius:18px;color:#fff;background:var(--grape);box-shadow:0 3px #110d1a22}
+.clock-panel{margin-top:16px;padding:18px 26px;background:linear-gradient(125deg,#2b133f,#462567 64%,#251339)}
+.clock-top{color:#ede5fa;font-size:14px}
+.clock-bottom{color:#fcf5ff;border-top:1px solid #ffffff45;padding-top:12px}
+.clock-bottom b{color:var(--gold)}
+.display-score,.tactic-buttons,.choices8,.pair8,.move-ratings,.grid-layout8,.puzzle8{display:grid;gap:12px}
+.display-score{grid-template-columns:1fr 1.25fr 1fr;align-items:center;text-align:center;margin:14px 0;font-weight:bold}
+.display-score b,.display-score strong{display:block;font:900 48px/1.1 Arial;font-variant-numeric:tabular-nums}
+.display-score strong{background:#1b102b;color:var(--gold);font-size:42px;border-radius:12px;padding:12px 2px;box-shadow:0 0 0 1px #ffffff30}
+.display-score small{margin-top:4px;color:#fff1c0}
+.tactic-buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+@media(min-width:761px){
+ .tactic-buttons:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.tactic-buttons button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left}
+.tactic-buttons button strong{grid-column:2;grid-row:1/3;color:#6a3388;font-size:19px}
+.tactic-buttons button b{font-size:16px}
+.tactic-buttons button small{grid-column:1}
+.clutch-options .switches{margin:0 0 14px}
+.actions-log,.fact,.grid-proof{font-size:14px}
+.actions-log details,.actions-log p,.fact p,.grid-proof p{margin:9px auto 0}
+.fact a{display:block;margin-top:8px}
+.finish8,.start8,.end8{text-align:center}
+.finish8 button,.start8,.start8 small,.end8{margin-top:12px}
+.finish8 small{margin-top:6px}
+.start8 .primary{width:100%}
+.record8{font-size:15px;padding:14px 18px;font-weight:bold;margin-top:14px}
+.record8 span:first-child,.player-top strong{color:var(--gold)}
+.pair8{grid-template-columns:1fr 1fr;margin:14px 0}
+.player8{text-align:center;padding:12px 16px 18px;background:linear-gradient(135deg,#512776,#2d1748)}
+.player8:nth-child(2){background:linear-gradient(135deg,#264764,#13273b)}
+.player8 .portrait{display:block;width:160px;height:111px;object-fit:contain;margin:10px auto;max-width:100%}
+.player8 .kb-photo,.eight .find8-list .kb-photo,.square8 .kb-photo{object-fit:cover;object-position:60% 36%;border-radius:8px}
+.player8 h2{font-size:19px;line-height:1.4;overflow-wrap:anywhere}
+.player8 small{color:#eee7fa;font-size:13px;margin:4px 0}
+.player8 button{margin-top:8px;color:var(--ink);font-size:14px;padding:8px 14px}
+.player-top{font-size:14px;min-height:34px;text-align:left}
+.player-top strong{font:900 22px/1 Arial}
+.player8 meter{width:100%;height:12px;display:block}
+.move-ratings,.choices8{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.move-ratings{border-top:1px solid #ffffff50;padding-top:6px;gap:0;margin:10px 0 4px}
+.move8{padding:10px 2px;min-height:60px;background:#f7f2fa;border-color:#d2c0df;color:var(--grape)}
+.play8 p{margin-top:6px}
+.find8 input{width:100%;margin:10px 0}
+.find8-list{max-height:320px;overflow-y:auto}
+.find8-list .pick i{color:var(--grape);font-style:normal}
+.grid-rule,.notice8{margin-top:10px}
+.grid-layout8{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:16px}
+.puzzle8{grid-template-columns:.73fr repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;margin-top:12px}
+.puzzle8>div,.puzzle8>small{font-size:14px;text-align:center;display:grid;place-content:center;font-weight:700;color:#3e295a}
+.puzzle8>div b{color:#804100}
+.team-cell{background:#e5deef;border-radius:10px}
+.square8{display:grid;place-content:center;justify-items:center;min-height:96px;font-size:21px;color:#6c4f88;padding:3px;width:100%;overflow-wrap:anywhere}
+.square8.selected8{background:#f2e8fc;border:2px solid #67328d}
+.square8 img{height:44px;width:58px;object-fit:contain;max-width:100%}
+.eight button.square8:disabled{opacity:1;cursor:default;font-size:12px;line-height:1.25}
+.right8{background:#dbf0e5;color:#115844}
+.solution8{background:#ffe6a4;color:#52320d}
+.grid-controls .panel{padding:14px}
+.grid-controls h2{font-size:16px}
+.grid-controls .pick{padding:9px 4px}
+.grid-controls .pick img{display:block;width:46px;height:38px}
+.grid-controls .pick span{overflow-wrap:anywhere}
+.grid-controls .section-title button{font-size:13px;padding:6px 9px}
+.grid .notice8{font-size:14px;color:var(--grape);font-weight:bold}
+.grid-proof p{border-top:1px solid var(--line);padding-top:7px}
+@media(max-width:760px){
+ .featured{grid-template-columns:1fr 1fr;gap:10px}
+ .featured .mode{padding:12px;min-height:185px}
+ .featured .eight-hero{grid-column:span 2;grid-row:auto;padding:18px;min-height:226px;background-size:cover,75% auto,auto}
+ .featured .mode:not(.eight-hero){min-height:209px}
+ .featured .mode:not(.eight-hero) img{width:84%;right:-25%;height:53%}
+ .featured .mode:not(.eight-hero) h2{font-size:20px}
+ .featured .mode:not(.eight-hero) p{max-width:100%;font-size:13px}
+ .featured .mode:not(.eight-hero) .cta{gap:4px;font-size:12px;padding:0 8px;min-height:40px}
+ .featured .mode-tag{font-size:10px}
+ .featured .eight-hero .mode-tag{font-size:9px;letter-spacing:.6px}
+ .featured .eight-hero h2{font-size:31px;margin:10px 0}
+ .featured .eight-hero p{font-size:13px;max-width:63%}
+ .featured .eight-hero .cta{margin-top:16px}
+ .eight-number{font-size:245px}
+ .eight .intro{margin:16px 0}
+ .eight h2{font-size:18px}
+ .eight .intro p,.eight p,.eight summary{font-size:14px}
+ .eight-archive table{font-size:12px}
+ .eight-archive th,.eight-archive td{padding:6px 3px}
+ .stage-list,.switches{gap:4px}
+ .stage-list button{font-size:15px}
+ .clock-panel{padding:12px}
+ .clock-top,.clock-bottom,.record8{font-size:13px}
+ .display-score{gap:8px;margin:10px 0}
+ .display-score b,.display-score strong{font-size:32px}
+ .display-score small{font-size:11px}
+ .switches button{font-size:14px}
+ .tactic-buttons button:nth-child(3):last-child{grid-column:1/-1}
+ .tactic-buttons button{padding:9px 8px;gap:5px 2px}
+ .tactic-buttons button b,.tactic-buttons button strong{font-size:14px}
+ .tactic-buttons button small{font-size:12px;grid-column:1/3}
+ .tactic-buttons button strong{grid-row:1}
+ .pair8,.choices8{gap:8px}
+ .player8{padding:8px 8px 12px}
+ .player8 .portrait{height:90px;width:130px;margin-top:5px}
+ .player8 small{font-size:12px}
+ .player8 h2,.player-top strong{font-size:16px}
+ .move8{font-size:14px}
+ .move8 small{font-size:11px}
+ .record8{padding:12px}
+ .grid-layout8{display:block}
+ .puzzle8{margin-top:9px;gap:4px}
+ .puzzle8>div,.puzzle8>small{font-size:13px}
+ .puzzle8>div:not(.team-cell){display:block}
+ .puzzle8>div b{margin-left:3px}
+ .square8{min-height:73px}
+ .square8 img{height:34px;width:46px}
+ .grid-controls .panel{margin-top:10px;padding:10px}
+ .grid-controls .pick img{display:block}
+ .find8-list{max-height:245px}
+ .find8-list .pick{padding:8px 3px}
+ .grid .notice8{font-size:13px}
+}
+@media(max-width:370px){
+ .featured .mode:not(.eight-hero){padding:10px 8px}
+ .featured .mode:not(.eight-hero) .cta span{display:none}
+ .featured .mode:not(.eight-hero) img{right:-23%;width:80%}
+ .eight .panel{padding:11px}
+ .record8,.switches button{font-size:12px}
+ .tactic-buttons button{padding:9px 4px}
+ .tactic-buttons button b,.tactic-buttons button strong{font-size:13px}
+}
