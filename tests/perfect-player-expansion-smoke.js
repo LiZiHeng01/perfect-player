@@ -83,7 +83,7 @@ const outputDir = path.join(root, 'output');
 fs.mkdirSync(outputDir, { recursive: true });
 
 (async () => {
-  const server = spawn('python', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], {
+  const server = spawn('python', ['tools/serve.py', String(port)], {
     cwd: root,
     windowsHide: true,
     stdio: 'ignore'

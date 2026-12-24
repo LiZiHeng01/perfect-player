@@ -2,17 +2,17 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Perfect Player · 完美球员</title>
+  <script>
+    const PP_MODE = new URLSearchParams(location.search).get('mode') === 'superstar' ? 'superstar' : 'current';
+    const ppModeKey = key => PP_MODE === 'current' ? key : 'superstar_' + key;
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%80%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
 /* ============================================================
    BuildPlayer — Mobile-First Game Edition
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
 :root {
   --bg: #faf5eb;--bg-card: #fffaf2;--bg-card-hover: #fff5e8;--bg-elevated: #fff0e0;
   --border: #f0e0cc;--border-light: #e8d5bc;--text: #2d1f0e;--text-dim: #8a7a66;
@@ -165,6 +165,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
 .br-player{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--bg-card);border:2px solid var(--border);border-radius:10px;cursor:pointer;transition:all .12s;min-height:48px}
 .br-player:active{transform:scale(0.97)}.br-player.selected{border-color:var(--orange);background:var(--orange-bg)}
 .br-player .bp-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.br-player .bp-left>div:last-child{min-width:0}
 .br-player .bp-headshot{width:30px;height:30px;border-radius:50%;flex-shrink:0;border:2px solid var(--border)}
 .br-player .bp-name{font-family:var(--font-display);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .br-player .bp-detail{font-family:var(--font-body);font-size:10px;color:var(--text-dim);font-weight:600}
@@ -1447,6 +1448,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
   <div class="screen active" id="screen-menu">
     <!-- Top Nav Bar (like reference site) -->
     <div class="navbar">
+      <a href="index.html" style="color:white;margin-right:20px;display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;">‹ 玩法大厅</a>
       <div class="nav-logo">
         BUILD<span class="hl">-A-</span>PLAYER
       </div>
@@ -1462,7 +1464,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
         打造我的传奇球星
       </div>
       <div class="hero-desc">从现役与历史球星中夺取属性，打造属于我的球星</div>
-      <div class="hero-data-badge"><span class="dot"></span>2026-27 现役名单 · 2025-26 表现评分</div>
+      <div class="hero-data-badge"><span class="dot"></span>2026-27 现役名单</div>
     </div>
 
     <!-- Feature Cards -->
@@ -1504,7 +1506,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-hei
     <div class="modal-content" style="text-align:center;padding:40px 24px 32px;max-width:320px;">
       <div style="font-size:48px;margin-bottom:16px;">🏀</div>
       <div style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px;">请在虎扑App内打开</div>
-      <div style="font-size:13px;color:var(--text-dim);line-height:1.6;margin-bottom:24px;">游戏需要虎扑App环境<br>下载后即可开始建模</div>
+      <div style="font-size:13px;color:var(--text-dim);line-height:1.6;margin-bottom:24px;">请在浏览器中打开游戏<br>下载后即可开始建模</div>
       <button onclick="window.ColorboxAI?.navigateTo('https://games.mobileapi.hupu.com/landing?auto_install=yes&channel=build', '_blank')" style="display:block;width:100%;padding:14px 0;background:var(--orange);color:#fff;border:none;border-radius:12px;font-family:var(--font-display);font-size:16px;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #c94d1e,0 6px 12px rgba(255,107,53,0.25);cursor:pointer;">📲 下载虎扑</button>
       <button onclick="document.getElementById('downloadModal').style.display='none'" style="margin-top:16px;padding:10px 0;width:100%;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;background:var(--bg-card);color:var(--text-dim);border:2px solid var(--border);font-family:var(--font-body);">关闭</button>
     </div>
@@ -1913,9 +1915,9 @@ function getPlayerHeadshotStyle(playerName, displaySize) {
   return _hsInitialsAvatar(lookupName, displaySize);
 }
 </script>
-<script src="assets/js/hupu/script-01-2678-5hu3djrc-upload-1783494754597-12.js?v=20261030-2026-27-rosters"></script>
-<script src="assets/js/current-player-ratings-2026.js?v=20261030-2026-27-ratings"></script>
-<script src="assets/js/hupu/script-02-2678-gd4jvxrc-upload-1783494754597-15.js"></script>
+<script src="assets/js/hupu/script-01-2678-5hu3djrc-upload-1783494754597-12.js?v=1798074620990"></script>
+<script src="assets/js/current-player-ratings-2026.js?v=1798074620990"></script>
+<script src="assets/js/hupu/script-02-2678-gd4jvxrc-upload-1783494754597-15.js?v=1798074620990"></script>
 <script src="assets/js/hupu/script-03-2678-456sfprc-upload-1783494754597-18.js"></script>
 <script src="assets/js/hupu/script-04-2678-mdo4zerc-upload-1783494754597-21.js"></script>
 <script src="assets/js/hupu/script-05-2678-qlg35lrc-upload-1783494754597-24.js"></script>
@@ -2145,10 +2147,10 @@ function isHupuLoggedIn() {
 }
 
 function getCustomPlayerName() {
-  try { return localStorage.getItem('buildplayer_nickname') || ''; } catch(e) { return ''; }
+  try { return localStorage.getItem(ppModeKey('buildplayer_nickname')) || ''; } catch(e) { return ''; }
 }
 function setCustomPlayerName(name) {
-  try { localStorage.setItem('buildplayer_nickname', name); } catch(e) {}
+  try { localStorage.setItem(ppModeKey('buildplayer_nickname'), name); } catch(e) {}
 }
 
 function openEditProfile() {
@@ -2399,14 +2401,14 @@ var Storage = (function() {
           return idbSet(key, value).then(function(ok) {
             if (ok) {
               // IndexedDB 写入成功；虎扑环境同步尝试 ColorboxAI 双写（不阻塞）
-              if (cbAvailable()) { try { cbSet(key, value); } catch (e) {} }
+              if (cbAvailable()) Promise.resolve(cbSet(key, value)).catch(function() {});
               return true;
             }
             // IndexedDB 不可用 → 回退 ColorboxAI → localStorage
             if (cbAvailable()) {
-              var p = cbSet(key, value);
-              if (p && typeof p.then === 'function') return p.then(function(){ return true; }).catch(function(){ return true; });
-              return true;
+              return Promise.resolve(cbSet(key,value)).then(function(result) {
+                return result === true || !!(result && (result.ok || result.bridgeSynced));
+              }, function(){ return false; });
             }
             return localSet(key, value);
           });
@@ -2440,7 +2442,7 @@ var Storage = (function() {
       }).catch(function(){ return null; });
     },
     savePlayer: function(playerData) {
-      Storage.getValue('players').then(function(raw) {
+      Storage.getValue(ppModeKey('players')).then(function(raw) {
         var arr = [];
         if (raw != null) {
           if (Array.isArray(raw)) { arr = raw; }
@@ -2448,9 +2450,9 @@ var Storage = (function() {
           if (!Array.isArray(arr)) arr = [];
         }
         arr.push(playerData);
-        Storage.setValue({ players: arr });
+        Storage.setValue({ [ppModeKey('players')]: arr });
       }).catch(function() {
-        Storage.setValue({ players: [playerData] });
+        Storage.setValue({ [ppModeKey('players')]: [playerData] });
       });
     }
   };
@@ -2572,8 +2574,9 @@ function updateSeasonBadge(activeId) {
   }
   if (activeId === 'screen-season' || activeId === 'screen-menu') { el.style.display = 'none'; return; }
   el.style.display = '';
-  var label = '2025-26赛季';
-  try { label = getCurrentSeasonLabel(); } catch(e) {}
+  var label = getSeasonLabel(1);
+  label = STATE._careerSaved && ['screen-results','screen-career-stats','screen-awards'].includes(activeId)
+    ? getSeasonLabel(STATE.career.seasonCount) : getCurrentSeasonLabel();
   el.innerHTML = '<span style="display:inline-block;background:var(--bg-card);border:1px solid var(--border);border-radius:999px;padding:4px 12px;box-shadow:var(--shadow);">🏀 ' + label + '</span>';
 }
 
@@ -2684,7 +2687,7 @@ function backToSeason() {
 /** 从 storage 读取上次保存的球员数据并输出到控制台 */
 function logSavedPlayerData() {
   Storage.waitForReady().then(function() {
-    Storage.getValue('players').then(function(raw) {
+    Storage.getValue(ppModeKey('players')).then(function(raw) {
       if (raw == null) { console.log('📦 暂无保存的球员数据'); return; }
       var arr = Array.isArray(raw) ? raw : (typeof raw === 'string' ? JSON.parse(raw) : null);
       if (Array.isArray(arr) && arr.length > 0) {
@@ -2767,6 +2770,9 @@ function initGame() {
   restoreBaseLeagueRoster();
   _rngState = null;
   _rookieNameSeq = 0;
+  _starRookieQueue = STAR_ROOKIES.slice();
+  _usedRookieCandidateNames = {};
+  _playerAges = _playerGenes = null;
   // 重置状态（保留 gameId 持久不变，直到下一次显式重置）
   Object.assign(STATE, {
     mode: null, position: null,
@@ -2817,8 +2823,8 @@ function initGame() {
 // ==================== 玩法说明弹窗 ====================
 var _helpPage = 0;
 var _helpPages = [
-  { title: '建球员', content: '选择我的位置后进入抽签选队，随机抽取球队后从该队球员列表中选一人，点击左侧属性槽锁定一项属性。锁定后自动进入下一轮，可继续抽新球队选人锁属性。每局限换三次球员，用完只能重新随机球队。跨位置选人会触发属性衰减，集满十三项属性后自动揭晓总评、模板风格和相似球员。' },
-  { title: '赛季', content: '抽签决定我的生涯球队后进入赛季。系统根据我与队内同位置球员的总评比较判定首发或替补。每场比赛可点单场推进，也可点击日历日期批量模拟到当天。比赛数据根据属性和位置动态生成，方差较大，有爆发也有低迷。赛季中可随时点我的数据查看场均表现。' },
+  { title: '建球员', content: '每轮抽取 5 张卡，选球员后锁定一项属性，集齐 13 项揭晓总评。跨位置会衰减。生涯模式有 20% 概率出现一张历史巅峰卡，巨星模式全员名人堂。普通重选 3 次，模拟广告重选 3 次。' },
+  { title: '赛季', content: '抽签决定我的生涯球队后进入赛季。系统根据我与队内同位置球员的总评比较判定首发或替补。系统自动模拟常规赛，遇到关键事件会暂停等待你的选择。比赛数据根据属性和位置动态生成，方差较大，有爆发也有低迷。赛季中可随时点我的数据查看场均表现。' },
   { title: '季后赛', content: '常规赛结束后根据排名决定季后赛或附加赛资格。附加赛在七到十名之间进行，逐场淘汰。季后赛每轮七场四胜，我的系列赛会一场一场模拟，每场生成简报。点击简报可展开查看详细比分、我的数据和全队数据。一路赢下去直到总冠军。' },
   { title: '球员状态', content: '赛季与生涯中的压力、体力、士气、媒体关系、教练信任、球迷支持等状态会直接显示在页面上；事件选择会改变这些数值，并继续沿用原有比赛和生涯判定。' },
 ];
@@ -2883,7 +2889,7 @@ function renderModeSelect() {
       tagClass: 'gold',
       title: '生涯模式',
       sub: '从现役球员中夺取属性，组建我的球员',
-      btnLabel: '🎮 进入活动',
+      btnLabel: '开始生涯',
       mode: 'current',
     },
     {
@@ -2891,16 +2897,20 @@ function renderModeSelect() {
       tagClass: 'new',
       title: '巨星模式',
       sub: '随机球员全部使用名人堂球员，每个赛季技能点大幅提升',
-      btnLabel: '⭐ 进入活动',
+      btnLabel: '开始巨星生涯',
       mode: 'superstar',
     },
   ];
   
-  cards.forEach((c) => {
+  const hero = document.querySelector('#screen-menu .hero');
+  const meta = window.NBA_2026_27_ROSTERS_META;
+  hero.querySelector('.hero-data-badge').textContent = meta.season + ' 现役名单 · ' + meta.generated + ' 更新';
+  hero.querySelector('.hero-desc').textContent = '每个赛季结算后独立存档。球员评分为游戏估值，比赛结果由模拟产生。';
+  cards.filter(c => c.mode === PP_MODE).forEach((c) => {
     const card = document.createElement('div');
     card.className = 'feature-card';
     if (c.disabled) card.classList.add('disabled-card');
-    if (c.mode === 'current') card.classList.add('selected');
+    if (c.mode === PP_MODE) card.classList.add('selected');
     card.innerHTML = `
       <span class="fc-tag ${c.tagClass}">${c.tag}</span>
       <div class="fc-title">${c.title}</div>
@@ -2924,22 +2934,25 @@ function renderModeSelect() {
       };
     }
     container.appendChild(card);
-    if (c.mode === 'current') {
+    if (c.mode === PP_MODE) {
       var mainBtn = card.querySelector('.fc-btn');
       if (mainBtn) {
-        mainBtn.insertAdjacentHTML('afterend', '<button class="fc-btn" id="continue-activity-btn" style="margin-top:10px;background:#2f6fed;box-shadow:0 4px 0 #1d4fb8;" onclick="event.stopPropagation();manualLoadGame(1)">▶ 继续活动</button>' +
+        mainBtn.insertAdjacentHTML('afterend', '<button class="fc-btn" id="continue-activity-btn" style="margin-top:10px;background:#2f6fed;box-shadow:0 4px 0 #1d4fb8;" onclick="event.stopPropagation();manualLoadGame(1)">▶ 继续生涯</button>' +
           '<button class="fc-btn career-archive-home-btn" id="career-archive-btn" onclick="event.stopPropagation();showCareerArchive()">🏛️ 生涯档案馆 <span id="career-archive-count">0</span></button>');
       }
     }
   });
 
-  STATE.mode = 'current';
+  STATE.mode = PP_MODE;
   refreshContinueActivityButton();
   refreshCareerArchiveButton();
 }
 
 async function startGame() {
-  if (window.PERFECT_PLAYER_DATA_READY) await window.PERFECT_PLAYER_DATA_READY;
+  if (!await window.PERFECT_PLAYER_DATA_READY) {
+    showManualSaveToast('球员资料未能加载，请刷新重试');
+    return;
+  }
   if (STATE.mode === 'current' || STATE.mode === 'superstar') {
     showCharacterCreate();
   } else {
@@ -3323,10 +3336,11 @@ function getSuperstarHallOfFamePool(team) {
   var own = (getBuildHistoricalSurprisePool(team) || []).filter(function(p) { return p._historicalTier === 'hall-of-fame'; });
   if (own.length >= 5) return own;
   var extra = [];
+  var names = new Set(own.map(p => p.name));
   (NBA2K_TEAMS || []).forEach(function(t) {
     if (t === team) return;
     (getBuildHistoricalSurprisePool(t) || []).forEach(function(p) {
-      if (p._historicalTier === 'hall-of-fame') extra.push(p);
+      if (p._historicalTier === 'hall-of-fame' && !names.has(p.name)) { extra.push(p); names.add(p.name); }
     });
   });
   extra = shuffleArr(extra);
@@ -3374,23 +3388,28 @@ function renderRosterPlayers(team, shown, allPool) {
     : '';
   let listHtml = `<div style="display:flex;align-items:center;gap:6px;padding-bottom:4px;flex-wrap:wrap;">
     <span style="font-size:13px;font-weight:700;font-family:var(--font-display);letter-spacing:1px;">${getTeamName(team)}</span>
-    <span style="font-size:11px;color:var(--text-dim);">本轮抽取 ${shown.length} 人 · 同轮不重复 · 名人堂惊喜低概率出现</span>
+    <span style="font-size:11px;color:var(--text-dim);">本轮抽取 ${shown.length} 人 · 同轮不重复 · ${STATE.mode === 'superstar' ? '全员名人堂' : '历史卡概率 20%'}</span>
   </div>${arrivalHtml}<div class="br-roster-list" style="max-height:none;">`;
   
   shown.forEach((p, drawIndex) => {
-    const sel = STATE.selectedPlayer === p || (STATE.selectedPlayer && STATE.selectedPlayer.name === p.name);
+    const sel = STATE.selectedPlayer === p || (STATE.selectedPlayer && p._poolUid && STATE.selectedPlayer._poolUid === p._poolUid);
     const playerPos = getPlayerMainPos(p);
     const hsStyle = getPlayerHeadshotStyle(p, 32);
     const ovrGrade = getOvrGrade(parseInt(p.ovr) || 50);
     const historicalCard = p._sourceKind === 'historical';
     const hallOfFame = p._sourceKind === 'historical' && p._historicalTier === 'hall-of-fame';
     const peakAllStar = historicalCard && !hallOfFame;
+    const live = !historicalCard && window.PP_SEASON_TOTALS?.[p.espnId];
+    const detail = historicalCard
+      ? (hallOfFame ? '名人堂惊喜' : '近代全明星惊喜') + (p._historicalPeak ? ' · 巅峰' : '')
+      : live ? '场均 ' + (live.pts/live.games).toFixed(1) + '分 ' + (live.reb/live.games).toFixed(1) + '板 ' + (live.ast/live.games).toFixed(1) + '助'
+        : '本季暂无样本';
     listHtml += `<div class="br-player${historicalCard ? ' historical-effect-card' : ''}${hallOfFame ? ' hall-of-fame-card' : ''}${peakAllStar ? ' peak-all-star-card' : ''}${sel ? ' selected' : ''}" data-draw-index="${drawIndex}" onclick="pickPlayerAt(${drawIndex})">
       <div class="bp-left">
         <div class="bp-headshot" style="${hsStyle}"></div>
         <div>
           <div class="bp-name">${p.cname || p.name}</div>
-          <div class="bp-detail">${playerPos}${p._sourceKind === 'historical' ? ' · ' + (p._historicalTier === 'hall-of-fame' ? '名人堂惊喜' : '近代全明星惊喜') + (p._historicalPeak ? ' · 巅峰' : '') : ''}</div>
+          <div class="bp-detail" title="${historicalCard ? '历史巅峰卡' : 'ESPN 常规赛 · ' + window.NBA_2026_27_ROSTERS_META.generated}">${playerPos} · ${detail}</div>
         </div>
       </div>
       <div class="bp-meta">
@@ -4899,16 +4918,21 @@ function startSeason() {
     '</div>' +
     '<div style="text-align:center;padding:4px 0 8px;font-size:12px;color:var(--text-dim);" id="simStatus"></div>';
 
-  setTimeout(quickSimAllGames, 1200);
+  const season=STATE.season;
+  setTimeout(()=>{if (season===STATE.season) quickSimAllGames();},1200);
 }
 
 // ★ 逐场模拟全部 82 场常规赛，点逐个出现
+const activeSeasons = new WeakSet();
 function quickSimAllGames() {
+  const season=STATE.season;
+  if (activeSeasons.has(season)) return;
   var schedule = STATE.season.schedule;
   if (!schedule || schedule.length === 0) { console.error('[Sim] 赛程为空'); renderDotGrid(); return; }
   var games = schedule.filter(function(g) { return !g.simulated; });
   if (games.length === 0) { renderDotGrid(); return; }
 
+  activeSeasons.add(season);
   // 替换加载动画为占位点阵
   var confName = getConference(STATE.careerTeam) === 'EAST' ? '东部' : '西部';
   var placeholderDots = '';
@@ -4921,7 +4945,9 @@ function quickSimAllGames() {
 
   var gi = 0;
   function simNextWithDelay() {
+    if (season!==STATE.season) return;
     if (gi >= games.length) {
+      activeSeasons.delete(season);
       processAllRemainingDays();
       reconcileStandings();
       calcSeasonAwards();
@@ -5046,7 +5072,7 @@ function quickSimAllGames() {
         var runSkippedRegularGame = function() {
           if (skipReason === 'suspension') ev.suspensionGamesLeft--;
           else ev.injuryGamesLeft--;
-          var skipResult = simulateGameNew(STATE.careerTeam, g.opponent);
+          var skipResult = simulateWithoutUser(() => simulateGameNew(STATE.careerTeam, g.opponent));
           g.simulated = true;
           g.result = skipResult;
           if (skipResult.won) STATE.season.wins++; else STATE.season.losses++;
@@ -5055,7 +5081,7 @@ function quickSimAllGames() {
           var oppS2 = STATE.season.standings[g.opponent];
           if (oppS2) { if (skipResult.won) oppS2.losses++; else oppS2.wins++; updateStreak(g.opponent, !skipResult.won); }
           updateStreak(STATE.careerTeam, skipResult.won);
-          STATE.season.games.push({ result: skipResult, stats: null, game: g, suspended: true });
+          STATE.season.games.push({ result: skipResult, stats: null, game: g, suspended: true, skipReason });
           simDayLeagueGames(g.day);
           var dotEl2 = document.getElementById('gdot-' + gi);
           if (dotEl2) {
@@ -5092,7 +5118,7 @@ function quickSimAllGames() {
           var oppH = STATE.season.standings[g.opponent];
           if (oppH) { if (hurtResult.won) oppH.losses++; else oppH.wins++; updateStreak(g.opponent, !hurtResult.won); }
           updateStreak(STATE.careerTeam, hurtResult.won);
-          var hurtStats = scaleHurtStats(generatePlayerStatsNew(buildHurtAttrs(STATE.attrs, severity), hurtResult, false), severity);
+          var hurtStats = generatePlayerStatsNew({...buildHurtAttrs(STATE.attrs, severity), _injurySeverity:severity}, hurtResult, false);
           var psH = STATE.season.playerStats;
           psH.pts += hurtStats.pts; psH.reb += hurtStats.reb; psH.ast += hurtStats.ast;
           psH.stl += hurtStats.stl; psH.blk += hurtStats.blk; psH.tov += hurtStats.tov;
@@ -6019,6 +6045,18 @@ function initStandings() {
 function buildRealSchedule() {
   const myTeam = STATE.careerTeam;
   const rawSchedule = NBA2K_SCHEDULE[myTeam];
+  STATE._calendarMonth = 0;
+  const year = 2026 + (STATE.career.seasonCount || 0);
+  const first = new Date(window.NBA_2026_27_ROSTERS_META.firstDate + 'T00:00:00Z');
+  first.setUTCFullYear(year);
+  SEASON_MONTHS.length = 0;
+  for (let i=0; i<7; i++) {
+    const start = new Date(Date.UTC(year,9+i,1));
+    const days = new Date(Date.UTC(year,10+i,0)).getUTCDate();
+    const offset = (start - first)/86400000;
+    SEASON_MONTHS.push({name:(start.getUTCMonth()+1)+'月', start:Math.max(0,offset), end:offset+days-1,
+      days, firstDate:1-Math.min(0,offset), firstWday:start.getUTCDay()});
+  }
   if (!rawSchedule) {
     console.error('No schedule for', myTeam);
     return;
@@ -6028,7 +6066,8 @@ function buildRealSchedule() {
     opponent: g.opponent,
     home: g.home,
     gameNum: g.gameNum,
-    day: g.day,
+    day: g.day, isB2B:g.isB2B,
+    opponentB2B:NBA2K_SCHEDULE[g.opponent].find(other => other.gameNum === g.gameNum)?.isB2B,
     simulated: false,
     result: null,
   }));
@@ -6046,14 +6085,37 @@ function buildRealSchedule() {
       if (seen.has(gameKey)) return;
       seen.add(gameKey);
       if (!dayMap[g.day]) dayMap[g.day] = [];
-      dayMap[g.day].push({ home: team, away: g.opponent });
+      dayMap[g.day].push({ home: team, away: g.opponent, homeB2B:g.isB2B,
+        awayB2B:NBA2K_SCHEDULE[g.opponent].find(other => other.gameNum === g.gameNum)?.isB2B });
     });
   });
   STATE.season._dayMap = dayMap;
+  STATE.season.leagueTotals = {};
+  STATE.season._loggedGames = 0;
+  STATE.season._loggedUserGames = 0;
   STATE.season._processedDays = new Set();
   STATE.season._leagueGameLog = [];
   
   // renderGameList();  // 日历模式已注释
+}
+
+// Only accumulate the box scores once. Keep totals instead of 1,230 complete box scores in saves.
+function recordLeagueBox(result) {
+  const totals=STATE.season.leagueTotals;
+  if (!totals || !result?.boxScore) return;
+  for (const rows of Object.values(result.boxScore)) {
+    for (const row of rows) {
+      if (row.isUser || !row.playerKey || !row.mins) continue;
+      const key='player:'+row.playerKey;
+      const stats=totals[key] ||= {games:0, starts:0, twenty:0, fifteen:0};
+      stats.games++;
+      if (row.started) stats.starts++;
+      if (row.mins>=20) stats.twenty++;
+      else if (row.mins>=15) stats.fifteen++;
+      for (const k of ['mins','pts','reb','ast','stl','blk','tov','fga','fta']) stats[k]=(stats[k]||0)+row[k];
+    }
+  }
+  STATE.season._loggedGames++;
 }
 
 /** 模拟到目前为止所有未处理的比赛日 */
@@ -6061,6 +6123,9 @@ function simDayLeagueGames(day) {
   const dayMap = STATE.season._dayMap;
   if (!dayMap) return;
   const processed = STATE.season._processedDays || new Set();
+  const userLog=STATE.season.games;
+  for (let i=STATE.season._loggedUserGames||0; i<userLog.length; i++) recordLeagueBox(userLog[i].result);
+  STATE.season._loggedUserGames=userLog.length;
   
   // 找到所有 <= day 且未处理的比赛日，一次性处理
   const daysToProcess = Object.keys(dayMap)
@@ -6081,7 +6146,8 @@ function simDayLeagueGames(day) {
       // 跳过包含我方球队的比赛（这些已经通过我们的比赛模拟过了）
       if (g.home === STATE.careerTeam || g.away === STATE.careerTeam) return;
       
-      const leagueResult = simulate82StyleMatchup(g.home, g.away, { teamAHome: true, includeBoxScore: false, leagueGame: true });
+      const leagueResult = simulate82StyleMatchup(g.home, g.away, { teamAHome: true, fatigueA:+!!g.homeB2B, fatigueB:+!!g.awayB2B, includeBoxScore:true, leagueGame:true });
+      recordLeagueBox(leagueResult);
       if (leagueResult.won) {
         standings[g.home].wins++; standings[g.away].losses++;
         updateStreak(g.home, true); updateStreak(g.away, false);
@@ -6131,14 +6197,17 @@ function calcTeamLineup(team) {
     STATE.careerTeam || '',
     STATE.position || '',
     STATE.finalOVR || '',
+    STATE._userUnavailable ? 'out' : 'in',
+    STATE.career?.flags?.startBench ? 'bench' : 'auto',
     careerEffects.lineupBonus || 0,
+    team===STATE.careerTeam ? Object.values(STATE.attrs || {}).join(',') : '',
     STATE.season?.isPlayoffs ? 'po' : 'rs'
   ].join('||');
   STATE._lineupCache = STATE._lineupCache || {};
   if (STATE._lineupCache[lineupCacheKey]) return STATE._lineupCache[lineupCacheKey];
   
   // 如果是你的球队，把你加入阵容
-  if (team === STATE.careerTeam && STATE.finalOVR) {
+  if (team === STATE.careerTeam && STATE.finalOVR && !STATE._userUnavailable) {
     const playoffDebuff = 0;
     var _displayName = getHupuDisplayName();
     userPlayer = {
@@ -6170,7 +6239,7 @@ function calcTeamLineup(team) {
     const pos = posList[posIdx];
     const candidates = allPlayers
       .map((p, i) => ({ player: p, idx: i, ovr: parseInt(p._lineupOvr != null ? p._lineupOvr : p.ovr) || 0 }))
-      .filter(({ idx }) => !curAssigned.has(idx))
+      .filter(({ idx, player }) => !curAssigned.has(idx) && !(player._isUser && STATE.career?.flags?.startBench))
       .filter(({ player }) => canPlayPosition(player.pos || '', pos))
       .sort((a, b) => b.ovr - a.ovr)
       .slice(0, 4);
@@ -6202,6 +6271,13 @@ function calcTeamLineup(team) {
     }
   });
   
+  // 补足缺位，避免休赛期换队后只剩四人首发或同一人兼任替补。
+  for (const pos of POS_ORDER) {
+    if (starters[pos]) continue;
+    const next = allPlayers.filter((p,i) => !assigned.has(i) && !p._isUser).sort((a,b)=>b.ovr-a.ovr)[0];
+    if (next) { starters[pos]=next; assigned.add(allPlayers.indexOf(next)); }
+  }
+
   // 替补：剩余球员按OVR排序
   let bench = allPlayers
     .map((p, i) => ({ player: p, idx: i }))
@@ -6209,21 +6285,9 @@ function calcTeamLineup(team) {
     .sort((a, b) => b.player.ovr - a.player.ovr)
     .map(e => e.player);
   
-  // 如果用户没进首发，固定放第六人
-  if (userPlayer && Object.values(starters).indexOf(userPlayer) < 0 && !bench.includes(userPlayer)) {
-    bench.unshift(userPlayer);
-  } else if (userPlayer && Object.values(starters).indexOf(userPlayer) < 0) {
-    bench = bench.filter(function(p) { return p !== userPlayer; });
-    bench.unshift(userPlayer);
-  } else {
-    bench.sort((a, b) => b.ovr - a.ovr);
+  if (userPlayer && bench.includes(userPlayer)) {
+    bench = [userPlayer].concat(bench.filter(p => p !== userPlayer));
   }
-  if (userPlayer && Object.values(starters).indexOf(userPlayer) < 0) {
-    bench = bench.filter(function(p, idx) { return p === userPlayer ? idx === 0 : true; });
-  } else {
-    bench.sort((a, b) => b.ovr - a.ovr);
-  }
-  
   var result = { starters, bench, allPlayers, isUserStarter: !!(userPlayer && Object.values(starters).indexOf(userPlayer) >= 0) };
   STATE._lineupCache[lineupCacheKey] = result;
   return result;
@@ -6236,7 +6300,6 @@ function clearLineupCache() {
 
 function syncUserStarterStatus() {
   if (!STATE.careerTeam || !STATE.finalOVR || !STATE.season) return false;
-  clearLineupCache();
   var lineup = calcTeamLineup(STATE.careerTeam);
   var starter = !!lineup.isUserStarter;
   if (STATE.career && STATE.career.flags && STATE.career.flags.startBench) starter = false;
@@ -6250,7 +6313,7 @@ function calcTeamPowerWithPlayer(team) {
   const cfg = SIM_CONFIG.TEAM_POWER;
   
   const starters = Object.values(lineup.starters).sort(function(a, b) { return (parseInt(b.ovr) || 50) - (parseInt(a.ovr) || 50); });
-  const bench = lineup.bench.slice().sort(function(a, b) { return (parseInt(b.ovr) || 50) - (parseInt(a.ovr) || 50); }).slice(0, 5);
+  const bench = lineup.bench.slice(0, 5);
   const roster = starters.concat(bench);
   
   if (roster.length === 0) return { offense: 50, defense: 50, athletic: 50, clutch: 50, depth: 50 };
@@ -6317,7 +6380,7 @@ function getCareerTeamGameModifiers(team) {
 }
 
 function getSimulationPowerBaseline() {
-  var key = [STATE.careerTeam || '', STATE.finalOVR || 0, STATE.career && STATE.career.seasonCount || 0].join('|');
+  var key = [!!STATE._userUnavailable,STATE.careerTeam || '', STATE.finalOVR || 0, STATE.career && STATE.career.seasonCount || 0].join('|');
   if (STATE._simPowerBaseline && STATE._simPowerBaseline.key === key) return STATE._simPowerBaseline;
   var total = { offense:0, defense:0, athletic:0, depth:0 };
   NBA2K_TEAMS.forEach(function(team) {
@@ -6376,6 +6439,8 @@ function simulate82StyleMatchup(teamA, teamB, options) {
     if (otA === otB && ot === 3) otA++;
     scoreA += otA;
     scoreB += otB;
+    qScoresA.push(otA);
+    qScoresB.push(otB);
     keyEvents.push('⏱ 加时赛 #' + ot);
   }
   var won = scoreA > scoreB;
@@ -6386,24 +6451,24 @@ function simulate82StyleMatchup(teamA, teamB, options) {
   if (margin <= 3) keyEvents.push(won ? '⚡ 关键回合守住胜局' : '💔 最后回合惜败');
   if (won !== favoriteA && Math.abs(expectedWinProb - 0.5) >= 0.20) keyEvents.push('💥 爆冷！');
   return {
-    won: won, scoreA: scoreA, scoreB: scoreB,
+    teamAHome:teamAHome, won: won, scoreA: scoreA, scoreB: scoreB,
     qScoresA: qScoresA, qScoresB: qScoresB,
     highlight: ot > 0 || margin <= 3 || keyEvents.indexOf('💥 爆冷！') >= 0,
     keyEvents: keyEvents, ot: ot,
     teamA: { power: powerA }, teamB: { power: powerB },
     pace: pace, possPerQ: Math.round(pace / 4), expectedWinProb: expectedWinProb,
-    boxScore: options.includeBoxScore === false ? null : generateBoxScore(teamA, teamB, scoreA, scoreB)
+    boxScore: options.includeBoxScore === false ? null : generateBoxScore(teamA, teamB, scoreA, scoreB, ot)
   };
 }
 
-function simulateGameNew(teamA, teamB, seedBonus, probMultiplier) {
+function simulateGameNew(teamA, teamB, seedBonus, probMultiplier, home) {
   var schedule = STATE.season.schedule || [];
   var gameIdx = schedule.findIndex(function(g) { return !g.simulated; });
-  var isHome = gameIdx >= 0 ? !!schedule[gameIdx].home : true;
-  var isB2B = gameIdx > 0 && !!schedule[gameIdx - 1].isB2B;
+  var current = gameIdx >= 0 && home == null ? schedule[gameIdx] : null;
+  var isHome = home == null ? current?.home !== false : home;
   return simulate82StyleMatchup(teamA, teamB, {
     teamAHome: isHome,
-    fatigueA: isB2B ? 1 : 0,
+    fatigueA:+!!current?.isB2B, fatigueB:+!!current?.opponentB2B,
     seedBonus: seedBonus || 0,
     probMultiplier: probMultiplier
   });
@@ -6426,6 +6491,22 @@ window.PERFECT_PLAYER_SIM_REPORT = {
   attributeDrivenStats:true, rotationMinutes:true, opponentDefense:true,
   leagueBaseline:{ pointsPerGame:115.6, pace:99.4, offensiveRating:115.7 }
 };
+
+function simulateWithoutUser(fn) {
+  const previous = STATE._userUnavailable;
+  STATE._userUnavailable = true;
+  try { return fn(); } finally { STATE._userUnavailable = previous; }
+}
+
+function playoffHome(teamA,teamB,index) {
+  const bracket = [STATE.season.playoffBracket,STATE.season.otherBracket].find(b =>
+    b && b.teams.some(t=>t.team===teamA) && b.teams.some(t=>t.team===teamB));
+  const seed = t => bracket ? bracket.teams.findIndex(row=>row.team===t) : getConferenceSeed(t);
+  const hasAdvantage = getConference(teamA) === getConference(teamB)
+    ? seed(teamA) < seed(teamB)
+    : (STATE.season.standings[teamA].wins - STATE.season.standings[teamB].wins || seed(teamB)-seed(teamA) || teamB.localeCompare(teamA)) > 0;
+  return hasAdvantage === [0,1,4,6].includes(index);
+}
 
 function simSkill01(value) {
   return Math.max(0, Math.min(1, ((parseInt(value) || 25) - 25) / 74));
@@ -6458,18 +6539,18 @@ function getSimPrimaryPosition(player) {
 }
 
 /** 生成两队全队数据：240分钟、球队总分与五项统计均受对应属性驱动。 */
-function generateBoxScore(teamA, teamB, totalA, totalB) {
+function generateBoxScore(teamA, teamB, totalA, totalB, ot) {
   function getLineupStats(team, totalPts) {
     const lineup = calcTeamLineup(team);
     const starters = Object.values(lineup.starters).sort(function(a, b) { return (parseInt(b.ovr)||50) - (parseInt(a.ovr)||50); });
-    const bench = lineup.bench.slice().sort(function(a, b) { return (parseInt(b.ovr)||50) - (parseInt(a.ovr)||50); }).slice(0, 5);
+    const bench = lineup.bench.slice(0, 5);
     const players = starters.concat(bench);
     if (players.length === 0) return [];
 
     const minuteTargets = [36,34,32,30,28,24,20,16,12,8].slice(0, players.length);
     const minuteMinimums = players.map(function(p, i) { return i < starters.length ? 24 : 4; });
     const minuteWeights = minuteTargets.map(function(target, i) { return Math.max(0.1, target - minuteMinimums[i]); });
-    const minutes = allocateIntegerTotal(240, minuteWeights, minuteMinimums);
+    const minutes = allocateIntegerTotal(240 + 25*(ot || 0), minuteWeights, minuteMinimums);
     const profiles = players.map(function(player, i) {
       var offense = (parseInt(player.threePT)||50) * 0.24 + (parseInt(player.MID)||50) * 0.18 +
         (parseInt(player.FIN)||50) * 0.28 + (parseInt(player.DNK)||50) * 0.08 +
@@ -6521,14 +6602,13 @@ function generateBoxScore(teamA, teamB, totalA, totalB) {
       var threeShare = Math.max(0.04, Math.min(0.68, 0.18 + ((parseInt(player.threePT)||50) - 60) * 0.008));
       var threeA = Math.min(fga, Math.max(0, Math.round(fga * threeShare)));
       var threePct = Math.max(0.24, Math.min(0.45, 0.28 + simSkill01(player.threePT) * 0.17));
-      var twoPct = Math.max(0.38, Math.min(0.70, 0.43 + simSkill01((parseInt(player.MID)||50) * 0.35 + (parseInt(player.FIN)||50) * 0.65) * 0.27));
       var threeM = Math.min(threeA, Math.max(0, Math.round(threeA * threePct)));
-      var twoM = Math.min(fga - threeA, Math.max(0, Math.round((fga - threeA) * twoPct)));
       return {
         name: player.cname || player.name,
         pos: profile.pos,
         pts: points[i], reb: rebounds[i], ast: assists[i], stl: steals[i], blk: blocks[i], tov: turnovers[i],
-        fgm: threeM + twoM, fga: fga, threeM: threeM, threeA: threeA,
+        ...shootingLine(points[i],fga,threeA,threeM),
+        playerKey:player.name, started:i < starters.length,
         mins: profile.mins,
         isUser: player._isUser || false,
       };
@@ -6660,6 +6740,17 @@ function getPlayerRotationMinutes(attrs, pos, isPlayoff) {
   return Math.max(6, Math.min(42, Math.round(simGaussian(roleMinutes, 1.35))));
 }
 
+function shootingLine(points, attempts, threes, made3) {
+  // Reserve a share for free throws. Only allocate makes that fit the actual point total.
+  const ftTarget = Math.round(points * .16);
+  const threeM = Math.min(made3, Math.floor((points-ftTarget)/3));
+  const twoM = Math.min(Math.floor((points-threeM*3)/2), Math.round((points-threeM*3-ftTarget)/2));
+  const ftm = points - 3*threeM - 2*twoM;
+  const threeA = Math.max(threeM, threes);
+  const fga = Math.max(attempts,threeA+twoM);
+  return {fgm:twoM+threeM,fga,threeM,threeA,ftm,fta:Math.round(ftm*1.25)};
+}
+
 function syncUserStatsIntoBoxScore(gameResult, stats) {
   if (!gameResult || !gameResult.boxScore || !STATE.careerTeam) return;
   var rows = gameResult.boxScore[STATE.careerTeam];
@@ -6668,32 +6759,23 @@ function syncUserStatsIntoBoxScore(gameResult, stats) {
   if (userIndex < 0) return;
   var otherRows = rows.filter(function(row, index) { return index !== userIndex; });
   var otherPoints = allocateIntegerTotal(Math.max(0, (gameResult.scoreA || 0) - stats.pts), otherRows.map(function(row) { return Math.max(1, row.pts || 0); }));
-  var cursor = 0;
-  rows.forEach(function(row, index) {
-    if (index === userIndex) {
-      Object.assign(row, { pts:stats.pts, reb:stats.reb, ast:stats.ast, stl:stats.stl, blk:stats.blk, tov:stats.tov, fgm:stats.fgm, fga:stats.fga, ftm:stats.ftm, fta:stats.fta, threeM:stats.threeM, threeA:stats.threeA, mins:stats.mins });
-    } else {
-      var oldPoints = Math.max(1, Number(row.pts) || 0);
-      var oldFga = Math.max(1, Number(row.fga) || 0);
-      var oldFgPct = Math.max(0.25, Math.min(0.75, (Number(row.fgm) || 0) / oldFga));
-      var oldThreeRate = Math.max(0, Math.min(1, (Number(row.threeA) || 0) / oldFga));
-      var oldThreePct = row.threeA ? Math.max(0, Math.min(1, (Number(row.threeM) || 0) / row.threeA)) : 0;
-      row.pts = otherPoints[cursor++];
-      if (row.pts <= 0) {
-        row.fgm = row.fga = row.threeM = row.threeA = 0;
-      } else {
-        var pointsPerAttempt = Math.max(0.75, Math.min(1.65, oldPoints / oldFga));
-        row.fga = Math.max(1, Math.round(row.pts / pointsPerAttempt));
-        row.fgm = Math.min(row.fga, Math.round(row.fga * oldFgPct));
-        row.threeA = Math.min(row.fga, Math.round(row.fga * oldThreeRate));
-        row.threeM = Math.min(row.threeA, Math.round(row.threeA * oldThreePct));
-      }
-    }
+  const otherMinutes = allocateIntegerTotal(240+25*(gameResult.ot||0)-stats.mins,otherRows.map(row=>row.mins));
+  Object.assign(rows[userIndex],stats);
+  otherRows.forEach((row,i)=>{
+    const ratio = otherPoints[i]/Math.max(1,row.pts);
+    const fga = Math.round(row.fga*ratio);
+    Object.assign(row, {pts:otherPoints[i],mins:otherMinutes[i]},
+      shootingLine(otherPoints[i],fga,Math.round(row.threeA*ratio),Math.round(row.threeM*ratio)));
   });
 }
 
 /** 生成你的球员数据：分钟、球权、出手类型和每项数据分别由对应属性驱动。 */
 function generatePlayerStatsNew(attrs, gameResult, isPlayoff) {
+  // 关键比赛的逐回合引擎已统计个人表现，不再对同一场比赛重新抽样。
+  if (gameResult?.keyGame) {
+    const actual=gameResult.boxScore?.[STATE.careerTeam]?.find(r=>r.isUser);
+    if (actual) return Object.fromEntries(['pts','ast','reb','stl','blk','tov','fgm','fga','ftm','fta','threeM','threeA','mins'].map(k=>[k,actual[k]]));
+  }
   const pos = STATE.position || 'PG';
   const pace = Number(gameResult && gameResult.pace) || 99.4;
   const mins = getPlayerRotationMinutes(attrs, pos, isPlayoff);
@@ -6766,8 +6848,9 @@ function generatePlayerStatsNew(attrs, gameResult, isPlayoff) {
   const blk = samplePoisson(blk36 * mins / 36 * paceScale);
   const tov = samplePoisson(tov36 * mins / 36 * paceScale);
   const stats = { pts, reb, ast, stl, blk, tov, fgm, fga, ftm, fta, threeM, threeA, mins };
-  syncUserStatsIntoBoxScore(gameResult, stats);
-  return stats;
+  const settled = attrs._injurySeverity ? scaleHurtStats(stats,attrs._injurySeverity) : stats;
+  syncUserStatsIntoBoxScore(gameResult, settled);
+  return settled;
 }
 
 window.samplePerfectPlayerStatProfile = function(attrs, games, options) {
@@ -7013,14 +7096,14 @@ function renderGameCastNew(game, result, stats) {
   const teamName = getTeamName(STATE.careerTeam);
   const oppName = getTeamName(game.opponent);
   
-  for (let q = 0; q < 4; q++) {
-    const qA = result.qScoresA?.[q] || Math.round(result.scoreA / 4);
-    const qB = result.qScoresB?.[q] || Math.round(result.scoreB / 4);
+  for (let q = 0; q < (result.qScoresA?.length || 4); q++) {
+    const qA = result.qScoresA?.[q] ?? Math.round(result.scoreA / 4);
+    const qB = result.qScoresB?.[q] ?? Math.round(result.scoreB / 4);
     const cumA = result.qScoresA?.slice(0, q+1).reduce((a,b)=>a+b, 0) || Math.round(result.scoreA * (q+1) / 4);
     const cumB = result.qScoresB?.slice(0, q+1).reduce((a,b)=>a+b, 0) || Math.round(result.scoreB * (q+1) / 4);
     
     castHtml += `<div class="gc-row ${q === 3 ? 'gc-final' : ''}">
-      <span class="gc-q">${qLabels[q]}</span>
+      <span class="gc-q">${qLabels[q] || ('OT'+(q-3))}</span>
       <span class="gc-score ${cumA > cumB ? 'gc-winning' : 'gc-losing'}">${qA}-${qB}</span>
       <span class="gc-total">(${cumA}-${cumB})</span>
       ${q === 3 && stats ? `<span class="gc-stats">📊 ${stats.pts}分 ${stats.reb}板 ${stats.ast}助</span>` : ''}
@@ -7142,16 +7225,7 @@ function renderGameList() {
 */
 
 // ==================== 日历赛程 ====================
-/** 月份→day区间（day 0 = 2025年10月21日 赛季首日） */
-const SEASON_MONTHS = [
-  { name: '10月', start: 0, end: 10, firstDate: 21, days: 31, firstWday: 3 },
-  { name: '11月', start: 11, end: 40, firstDate: 1, days: 30, firstWday: 6 },
-  { name: '12月', start: 41, end: 71, firstDate: 1, days: 31, firstWday: 1 },
-  { name: '1月', start: 72, end: 102, firstDate: 1, days: 31, firstWday: 4 },
-  { name: '2月', start: 103, end: 130, firstDate: 1, days: 28, firstWday: 0 },
-  { name: '3月', start: 131, end: 161, firstDate: 1, days: 31, firstWday: 0 },
-  { name: '4月', start: 162, end: 191, firstDate: 1, days: 30, firstWday: 3 },
-];
+const SEASON_MONTHS = [];
 
 function renderCalendar() {
   if (!STATE._calendarMonth) STATE._calendarMonth = 0;
@@ -7272,11 +7346,11 @@ function showGamePopup(seasonDay) {
   
   // 各节比分
   let quartersHtml = '';
-  for (let q = 0; q < 4; q++) {
+  for (let q = 0; q < (result.qScoresA?.length || 4); q++) {
     const qA = result.qScoresA?.[q] || 0;
     const qB = result.qScoresB?.[q] || 0;
     quartersHtml += `<div style="display:flex;gap:4px;padding:2px 0;font-family:var(--font-display);font-size:12px;border-bottom:1px solid var(--border);">
-      <span style="width:28px;color:var(--text-muted);">${qLabels[q]}</span>
+      <span style="width:28px;color:var(--text-muted);">${qLabels[q] || ('OT'+(q-3))}</span>
       <span style="flex:1;text-align:center;font-weight:${qA > qB ? 700 : 400};color:${qA > qB ? 'var(--green)' : 'var(--text-dim)'};">${qA}</span>
       <span style="flex:1;text-align:center;font-weight:${qB > qA ? 700 : 400};color:${qB > qA ? 'var(--green)' : 'var(--text-dim)'};">${qB}</span>
     </div>`;
@@ -7533,35 +7607,12 @@ function _simToDay(targetDay) {
 */
 
 // ==================== Play-In 附加赛 ====================
-function renderPlayIn() {
-  showScreen('screen-playoffs');
-  
-  const conf = getConference(STATE.careerTeam);
-  const sorted = getConferenceSorted(conf);
-  const mySeed = getConferenceSeed(STATE.careerTeam);
-  
-  // 提取附加赛球队 (7-10)
-  const playInTeams = sorted.filter(t => {
-    const s = getConferenceSeed(t.team);
-    return s >= 7 && s <= 10;
-  });
-  
-  // 确定各队角色
-  const seed7 = playInTeams.find(t => getConferenceSeed(t.team) === 7);
-  const seed8 = playInTeams.find(t => getConferenceSeed(t.team) === 8);
-  const seed9 = playInTeams.find(t => getConferenceSeed(t.team) === 9);
-  const seed10 = playInTeams.find(t => getConferenceSeed(t.team) === 10);
-  
+function initPlayIn() {
+  const [seed7,seed8,seed9,seed10] = getConferenceSorted(getConference(STATE.careerTeam)).slice(6,10);
   STATE.season.playInState = {
-    seed7, seed8, seed9, seed10,
-    gameAResult: null,  // 7v8
-    gameBResult: null,  // 9v10
-    gameCResult: null,  // 败7/8 vs 胜9/10
-    isEliminated: false,
-    playoffSeed: null,  // 最终进入季后赛的种子 (7 or 8)
+    seed7, seed8, seed9, seed10, gameAResult:null, gameBResult:null, gameCResult:null,
+    isEliminated:false, playoffSeed:null
   };
-  
-  renderPlayInUI();
 }
 
 function renderPlayInUI() {
@@ -7594,7 +7645,7 @@ function renderPlayInUI() {
   } else {
     const winTeam = gA.winner;
     h += `<div style="text-align:center;padding:4px 0;">
-      <div style="font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:2px;">${getTeamName(winTeam)} ${gA.teamAScore}-${gA.teamBScore} ${getTeamName(gA.loser)}</div>
+      <div style="font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:2px;">${getTeamName(winTeam)} ${Math.max(gA.teamAScore,gA.teamBScore)}-${Math.min(gA.teamAScore,gA.teamBScore)} ${getTeamName(gA.loser)}</div>
       <span style="color:var(--green);font-weight:700;">✅ ${getTeamName(winTeam)}</span> 晋级（7号种子）
       <span style="color:var(--red);margin-left:8px;">❌ ${getTeamName(gA.loser)}</span> 落入败者组
     </div>`;
@@ -7624,7 +7675,7 @@ function renderPlayInUI() {
   } else {
     const winTeam = gB.winner;
     h += `<div style="text-align:center;padding:4px 0;">
-      <div style="font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:2px;">${getTeamName(winTeam)} ${gB.teamAScore}-${gB.teamBScore} ${getTeamName(gB.loser)}</div>
+      <div style="font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:2px;">${getTeamName(winTeam)} ${Math.max(gB.teamAScore,gB.teamBScore)}-${Math.min(gB.teamAScore,gB.teamBScore)} ${getTeamName(gB.loser)}</div>
       <span style="color:var(--green);font-weight:700;">✅ ${getTeamName(winTeam)}</span> 进入败者组决赛
       <span style="color:var(--red);margin-left:8px;">❌ ${getTeamName(gB.loser)}</span> 淘汰
     </div>`;
@@ -7648,9 +7699,9 @@ function renderPlayInUI() {
     h += `<div style="font-size:12px;color:var(--text-dim);margin-bottom:6px;">🏀 败者组决赛 · 胜者晋级季后赛（8号种子）</div>`;
     if (!gC) {
       h += `<div style="display:flex;justify-content:space-around;align-items:center;padding:8px 0;">
-        <div style="text-align:center;flex:1;">${getTeamName(teamA)}<br><span style="font-size:11px;color:var(--text-dim);">${pi.seed8?.wins || 0}胜</span></div>
+        <div style="text-align:center;flex:1;">${getTeamName(teamA)}<br><span style="font-size:11px;color:var(--text-dim);">${STATE.season.standings[teamA]?.wins || 0}胜</span></div>
         <div style="font-size:18px;font-weight:700;color:var(--accent);padding:0 12px;">VS</div>
-        <div style="text-align:center;flex:1;">${getTeamName(teamB)}<br><span style="font-size:11px;color:var(--text-dim);">${pi.seed9?.wins || 0}胜</span></div>
+        <div style="text-align:center;flex:1;">${getTeamName(teamB)}<br><span style="font-size:11px;color:var(--text-dim);">${STATE.season.standings[teamB]?.wins || 0}胜</span></div>
       </div>`;
       if (myInC) {
         h += `<button class="btn btn-gold btn-sm" onclick="simPlayInGame('C')" style="margin-top:6px;">▶ 模拟附加赛败者组决赛</button>`;
@@ -7658,7 +7709,7 @@ function renderPlayInUI() {
     } else {
       const winTeam = gC.winner;
       h += `<div style="text-align:center;padding:4px 0;">
-        <div style="font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:2px;">${getTeamName(winTeam)} ${gC.teamAScore}-${gC.teamBScore} ${getTeamName(gC.loser)}</div>
+        <div style="font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:2px;">${getTeamName(winTeam)} ${Math.max(gC.teamAScore,gC.teamBScore)}-${Math.min(gC.teamAScore,gC.teamBScore)} ${getTeamName(gC.loser)}</div>
         <span style="color:var(--green);font-weight:700;">✅ ${getTeamName(winTeam)}</span> 晋级（8号种子）
         <span style="color:var(--red);margin-left:8px;">❌ ${getTeamName(gC.loser)}</span> 淘汰
       </div>`;
@@ -7683,49 +7734,17 @@ function renderPlayInUI() {
   h += `</div>`;
   document.getElementById('playoffs-area').innerHTML = h;
   
-  // ★ 自动模拟不涉及玩家的附加赛比赛
-  setTimeout(autoSimNonUserPlayInGames, 100);
-}
-
-/** 自动模拟不涉及玩家的附加赛比赛 */
-function autoSimNonUserPlayInGames() {
-  const pi = STATE.season.playInState;
-  if (!pi || pi.isEliminated || pi.playoffSeed) return;
-  
-  const myTeam = STATE.careerTeam;
-  const inA = pi.seed7 && (pi.seed7.team === myTeam || pi.seed8.team === myTeam);
-  const inB = pi.seed9 && (pi.seed9.team === myTeam || pi.seed10.team === myTeam);
-  
-  // 玩家在 Game A → 自动模拟 Game B（9vs10）
-  if (inA && !pi.gameBResult && pi.seed9 && pi.seed10) {
-    simPlayInGame('B');
-    return;
-  }
-  
-  // 玩家在 Game B → 自动模拟 Game A（7vs8）
-  if (inB && !pi.gameAResult && pi.seed7 && pi.seed8) {
-    simPlayInGame('A');
-    return;
-  }
-  
-  // Game A 已打完且玩家输了 → 玩家进入Game C, 需要 Game B 完成
-  if (pi.gameAResult && !pi.gameBResult && pi.seed9 && pi.seed10 && pi.gameAResult.loser === myTeam) {
-    simPlayInGame('B');
-    return;
-  }
-  
-  // Game B 已打完且玩家赢了 → 需要 Game A 完成才能进行 Game C
-  if (pi.gameBResult && !pi.gameAResult && pi.seed7 && pi.seed8 && pi.gameBResult.winner) {
-    simPlayInGame('A');
-    return;
+  // Auto-play only the other pairing. A timer from a previous screen must never play for the user.
+  const otherGame = myInA && !gB ? 'B' : myInB && !gA ? 'A' : null;
+  if (otherGame && !pi.isEliminated && !pi.playoffSeed) {
+    setTimeout(() => { if (STATE.season.playInState === pi) simPlayInGame(otherGame); }, 100);
   }
 }
 
 function simPlayInGame(gameId) {
   trackEvent({act:"click",blk:"BMC098",pos:"TC11",label:"模拟附加赛"});
   const pi = STATE.season.playInState;
-  if (!pi) return;
-  
+  if (!pi || (gameId==='C' && (!pi.gameAResult || !pi.gameBResult))) return;
   let teamA, teamB, resultKey, label;
   
   if (gameId === 'A') {
@@ -7745,33 +7764,18 @@ function simPlayInGame(gameId) {
     label = '败者组决赛';
   }
   
-  // 模拟单场（附加赛为单场淘汰的关键比赛，优先使用逐回合引擎）
-  const keyResult = (typeof simulateKeyGameNew === 'function')
-    ? simulateKeyGameNew(teamA, teamB, { teamAHome: getConferenceSeed(teamA) <= getConferenceSeed(teamB), isPlayoff: true, keyGame: true })
-    : null;
-
-  let aWins, teamAScore, teamBScore, keyGame;
-  if (keyResult) {
-    aWins = keyResult.won;
-    teamAScore = keyResult.scoreA;
-    teamBScore = keyResult.scoreB;
-    keyGame = keyResult;
-  } else {
-    const powerA = calcTeamPowerWithPlayer(teamA);
-    const powerB = calcTeamPowerWithPlayer(teamB);
-    const avgA = (powerA.offense + powerA.defense + powerA.depth) / 3;
-    const avgB = (powerB.offense + powerB.defense + powerB.depth) / 3;
-
-    // 增加随机性，让附加赛更刺激
-    const rand = Math.random();
-    const winProb = avgA / (avgA + avgB + 0.01);
-    const adjustedProb = winProb * 0.6 + 0.2 + rand * 0.2; // 40-80%范围，增加变数
-    aWins = Math.random() < adjustedProb;
-
-    teamAScore = Math.round(avgA * (0.8 + Math.random() * 0.4));
-    teamBScore = Math.round(avgB * (0.8 + Math.random() * 0.4));
-  }
-
+  if (!resultKey || pi[resultKey] || pi.isEliminated || pi.playoffSeed) return;
+  const events = STATE.season.events;
+  const unavailable = events?.suspensionGamesLeft > 0 ? 'suspensionGamesLeft' :
+    events?.injuryGamesLeft > 0 ? 'injuryGamesLeft' : null;
+  const skip = unavailable && [teamA,teamB].includes(STATE.careerTeam);
+  const play = () => (typeof simulateKeyGameNew === 'function' &&
+    simulateKeyGameNew(teamA,teamB,{teamAHome:true,isPlayoff:true,keyGame:true})) ||
+    simulateGameNew(teamA,teamB,0,1,true);
+  const played = skip ? simulateWithoutUser(play) : play();
+  if (skip) events[unavailable]--;
+  const { won:aWins, scoreA:teamAScore, scoreB:teamBScore } = played;
+  const keyGame = played.playByPlay ? played : null;
   const winner = aWins ? teamA : teamB;
   const loser = aWins ? teamB : teamA;
 
@@ -7801,6 +7805,10 @@ function simPlayInGame(gameId) {
     pi.isEliminated = true;
   }
   
+  if (pi.isEliminated) {
+    STATE.season.playoffsDone = true;
+    STATE.season.playoffEliminated = true;
+  }
   renderPlayInUI();
   
   // ★ 附加赛晋级后，用户通过UI按钮手动进入季后赛
@@ -7858,6 +7866,15 @@ function buildPlayoffBracket(conf, playInState) {
   const sorted = getConferenceSorted(conf);
   const teams = sorted.slice(0, 8);
   
+  // 补完不涉及玩家的附加赛。第八名赢下首战时也只能占一个席位。
+  const play = (a,b) => {
+    const result = simulateGameNew(a,b,0,1,true);
+    return { winner:result.won?a:b, loser:result.won?b:a, teamAScore:result.scoreA,teamBScore:result.scoreB };
+  };
+  playInState = playInState || {};
+  playInState.gameAResult ||= play(sorted[6].team,sorted[7].team);
+  playInState.gameBResult ||= play(sorted[8].team,sorted[9].team);
+  playInState.gameCResult ||= play(playInState.gameAResult.loser,playInState.gameBResult.winner);
   // ★ 附加赛结果替换7/8号种子
   if (playInState && !playInState.isEliminated) {
     // Game A winner → 7号种子
@@ -7920,9 +7937,9 @@ function autoSimConferenceBracket(confBracket) {
       for (let g = 0; g < 7 && wA < 4 && wB < 4; g++) {
         const gr = (typeof simulateKeyOrNormalGame === 'function')
           ? simulateKeyOrNormalGame(tA, tB, sb, undefined, wA, wB, g)
-          : simulateGameNew(tA, tB, sb);
+          : simulateGameNew(tA, tB, sb, 1, playoffHome(tA,tB,g));
         if (gr.won) wA++; else wB++;
-        sGames.push({ myScore: gr.scoreA, oppScore: gr.scoreB, won: gr.won, home: g < 4, qScoresA: gr.qScoresA, qScoresB: gr.qScoresB, boxScore: gr.boxScore });
+        sGames.push({ myScore: gr.scoreA, oppScore: gr.scoreB, won: gr.won, home: gr.teamAHome, qScoresA: gr.qScoresA, qScoresB: gr.qScoresB, boxScore: gr.boxScore });
       }
       const sWinner = wA >= 4 ? tA : tB;
       winners.push(sWinner);
@@ -7975,66 +7992,36 @@ function autoSimConferenceBracket(confBracket) {
         }
       }
     });
-    roundTeams = winners;
+    roundTeams = r === 0 ? [winners[0],winners[3],winners[1],winners[2]] : winners;
   }
   confBracket.confChampion = roundTeams[0] || null;
   confBracket.currentRound = 3;
 }
 
 function renderPlayoffs() {
-  STATE.season.isPlayoffs = true;
-  trackEvent({act:"click",blk:"BMC098",pos:"TC10",label:"进入季后赛"});
-  showScreen('screen-playoffs');
-  
-  // 安全检查
   if (!STATE.season || !STATE.careerTeam) {
     showScreen('screen-season');
     return;
   }
-  
-  // ★ 附加赛检测：种子7-10且附加赛未完成 → 初始化附加赛
+  STATE.season.isPlayoffs = true;
+  trackEvent({act:"click",blk:"BMC098",pos:"TC10",label:"进入季后赛"});
+  showScreen('screen-playoffs');
+  if (STATE.season.playoffBracket) { renderPlayoffBracketUI(); return; }
   const seed = getConferenceSeed(STATE.careerTeam);
-  let pi = STATE.season.playInState;
-  const playInNeeded = seed >= 7 && seed <= 10;
-  const playInComplete = pi?.playoffSeed != null && !pi?.isEliminated;
-  const playInEliminated = pi?.isEliminated;
-  
-  if (playInNeeded && !playInComplete && !playInEliminated && (!pi || !pi.seed7)) {
-    // 初始化附加赛状态
-    const conf = getConference(STATE.careerTeam);
-    const sorted = getConferenceSorted(conf);
-    const playInTeams = sorted.filter(t => {
-      const s = getConferenceSeed(t.team);
-      return s >= 7 && s <= 10;
-    });
-    const seed7 = playInTeams.find(t => getConferenceSeed(t.team) === 7);
-    const seed8 = playInTeams.find(t => getConferenceSeed(t.team) === 8);
-    const seed9 = playInTeams.find(t => getConferenceSeed(t.team) === 9);
-    const seed10 = playInTeams.find(t => getConferenceSeed(t.team) === 10);
-    
-    STATE.season.playInState = {
-      seed7, seed8, seed9, seed10,
-      gameAResult: null, gameBResult: null, gameCResult: null,
-      isEliminated: false, playoffSeed: null,
-    };
-    pi = STATE.season.playInState;
-  }
-  
-  // 季后赛流程
-  const pi2 = STATE.season.playInState;
-  const mySeed = pi2?.playoffSeed || seed;
+  if (seed>10) { STATE.season.playoffsDone=true; showSeasonResults(); return; }
+  if (seed>=7 && !STATE.season.playInState?.seed7) initPlayIn();
+  const pi = STATE.season.playInState;
+  if (seed>=7 && !checkPlayInComplete()) { renderPlayInUI(); return; }
+  const mySeed = pi?.playoffSeed || seed;
   const conf = getConference(STATE.careerTeam);
-  
-  // ★ 附加赛结果修正种子：用附加赛晋级者替换原7/8号种子
-  const bracket = buildPlayoffBracket(conf, pi2);
+  const bracket = buildPlayoffBracket(conf, pi);
   const otherConf = conf === 'EAST' ? 'WEST' : 'EAST';
   const otherBracket = buildPlayoffBracket(otherConf);
   
   // 自动模拟另一分区的季后赛（用户不能操作）
-  autoSimConferenceBracket(otherBracket);
-  
   STATE.season.playoffBracket = bracket;
   STATE.season.otherBracket = otherBracket;
+  autoSimConferenceBracket(otherBracket);
   STATE.season.playoffSeed = mySeed;
   STATE.season._viewConf = conf;
   
@@ -8407,43 +8394,28 @@ function simOnePlayoffGame(round, seriesIdx, teamA, teamB, isMySeries, gameNum, 
   
   // ★ 种子保护（概率层面）：高顺位种子获得 netRating 加成
   const bracket = STATE.season.playoffBracket;
-  const series = bracket?.rounds[round]?.[seriesIdx];
-  const highSeed = series?.high?.team;
-  const isHighA = highSeed && teamA === highSeed;
-  
-  let seedBonus = 0;
-  // ★ 用户系列赛同样保留高顺位种子保护
-  if (highSeed) {
-    const conf = getConference(highSeed);
-    const sorted = getConferenceSorted(conf);
-    const highRank = sorted.findIndex(t => t.team === highSeed);
-    const lowTeam = isHighA ? teamB : teamA;
-    const lowRank = sorted.findIndex(t => t.team === lowTeam);
-    const gap = Math.max(1, Math.min(8, Math.abs(highRank - lowRank)));
-    seedBonus = 0.4 * gap; // gap 1→+0.4, gap 8→+3.2
-    seedBonus = isHighA ? seedBonus : -seedBonus;
-  }
-  
+  const seedIndex = team => bracket.teams.findIndex(t=>t.team===team);
+  const seedBonus = round===0 ? 0.4 * (seedIndex(teamB)-seedIndex(teamA)) : 0;
   const userDebuff = 1.0;
   
   // ★ 跳过检查（禁赛优先于伤病）
   const skipEv = STATE.season.events;
   var skipReason = null;
-  if (skipEv && skipEv.suspensionGamesLeft > 0) skipReason = 'suspension';
-  else if (skipEv && skipEv.injuryGamesLeft > 0) skipReason = 'injury';
+  if (isMySeries && skipEv && skipEv.suspensionGamesLeft > 0) skipReason = 'suspension';
+  else if (isMySeries && skipEv && skipEv.injuryGamesLeft > 0) skipReason = 'injury';
   if (skipReason) {
     var runSkippedPlayoffGame = function() {
       if (skipReason === 'suspension') skipEv.suspensionGamesLeft--;
       else skipEv.injuryGamesLeft--;
-      var skipResult = (typeof simulateKeyOrNormalGame === 'function')
+      var skipResult = simulateWithoutUser(() => (typeof simulateKeyOrNormalGame === 'function')
         ? simulateKeyOrNormalGame(teamA, teamB, seedBonus, userDebuff, winsA, winsB, gameNum)
-        : simulateGameNew(teamA, teamB, seedBonus, userDebuff);
+        : simulateGameNew(teamA, teamB, seedBonus, userDebuff, playoffHome(teamA,teamB,gameNum)));
       const skipWon = skipResult.won;
       const skipNewWinsA = winsA + (skipWon ? 1 : 0);
       const skipNewWinsB = winsB + (skipWon ? 0 : 1);
       const skipEntry = {
         game: gameNum + 1, myScore: skipResult.scoreA, oppScore: skipResult.scoreB,
-        won: skipWon, home: gameNum < 4,
+        won: skipWon, home: playoffHome(teamA,teamB,gameNum),
         qScoresA: skipResult.qScoresA, qScoresB: skipResult.qScoresB,
         keyEvents: skipResult.keyEvents, ot: skipResult.ot,
         boxScore: skipResult.boxScore,
@@ -8463,11 +8435,11 @@ function simOnePlayoffGame(round, seriesIdx, teamA, teamB, isMySeries, gameNum, 
       skipEv.injuryGamesLeft = Math.max(0, (skipEv.injuryGamesLeft || 0) - 1);
       var hurtResult = (typeof simulateKeyOrNormalGame === 'function')
         ? simulateKeyOrNormalGame(teamA, teamB, seedBonus, getInjuryPlayWinMultiplier(severity), winsA, winsB, gameNum)
-        : simulateGameNew(teamA, teamB, seedBonus, getInjuryPlayWinMultiplier(severity));
+        : simulateGameNew(teamA, teamB, seedBonus, getInjuryPlayWinMultiplier(severity),playoffHome(teamA,teamB,gameNum));
       const hurtWon = hurtResult.won;
       const hurtNewWinsA = winsA + (hurtWon ? 1 : 0);
       const hurtNewWinsB = winsB + (hurtWon ? 0 : 1);
-      const hurtStats = scaleHurtStats(generatePlayerStatsNew(buildHurtAttrs(STATE.attrs, severity), hurtResult, true), severity);
+      const hurtStats = generatePlayerStatsNew({...buildHurtAttrs(STATE.attrs, severity), _injurySeverity:severity}, hurtResult, true);
       userGameStats.push(hurtStats);
       const poH = STATE.season.playoffStats;
       poH.pts += hurtStats.pts; poH.reb += hurtStats.reb; poH.ast += hurtStats.ast;
@@ -8479,7 +8451,7 @@ function simOnePlayoffGame(round, seriesIdx, teamA, teamB, isMySeries, gameNum, 
       poH.games++;
       const hurtEntry = {
         game: gameNum + 1, myScore: hurtResult.scoreA, oppScore: hurtResult.scoreB,
-        won: hurtWon, home: gameNum < 4,
+        won: hurtWon, home: playoffHome(teamA,teamB,gameNum),
         qScoresA: hurtResult.qScoresA, qScoresB: hurtResult.qScoresB,
         keyEvents: hurtResult.keyEvents, ot: hurtResult.ot,
         boxScore: hurtResult.boxScore,
@@ -8507,14 +8479,14 @@ function simOnePlayoffGame(round, seriesIdx, teamA, teamB, isMySeries, gameNum, 
   
   const gameResult = (typeof simulateKeyOrNormalGame === 'function')
     ? simulateKeyOrNormalGame(teamA, teamB, seedBonus, userDebuff, winsA, winsB, gameNum)
-    : simulateGameNew(teamA, teamB, seedBonus, userDebuff);
+    : simulateGameNew(teamA, teamB, seedBonus, userDebuff, playoffHome(teamA,teamB,gameNum));
   const finalA = gameResult.scoreA;
   const finalB = gameResult.scoreB;
   const won = gameResult.won;
   const newWinsA = winsA + (won ? 1 : 0);
   const newWinsB = winsB + (won ? 0 : 1);
   
-  const isHome = gameNum < 4;
+  const isHome = playoffHome(teamA,teamB,gameNum);
   const gameEntry = {
     game: gameNum + 1, myScore: finalA, oppScore: finalB,
     won, home: isHome,
@@ -8594,14 +8566,15 @@ function startPlayoffLive(round, seriesIdx) {
 }
 
 /** 主要入口：模拟季后赛系列赛（用户系列赛一场一场弹） */
+const runningSeries = new WeakSet();
 function simPlayoffSeries(round, seriesIdx) {
   trackEvent({act:"click",blk:"BMC098",pos:"TC12",label:"开始系列赛"});
   const bracket = STATE.season.playoffBracket;
   if (!bracket) return;
   
   const series = bracket.rounds[round]?.[seriesIdx];
-  if (!series || series.winner) return;
-  
+  if (!series?.high?.team || !series.low?.team || series.winner || runningSeries.has(series)) return;
+  runningSeries.add(series);
   const isMySeries = series.high?.team === STATE.careerTeam || series.low?.team === STATE.careerTeam;
   
   let teamA, teamB;
@@ -8613,7 +8586,7 @@ function simPlayoffSeries(round, seriesIdx) {
     teamB = series.low?.team;
   }
   
-  const roundName = ['首轮', '分区半决赛', '分区决赛'][round] || '第'+(round+1)+'轮';
+  const roundName = ['首轮', '分区半决赛', '分区决赛','总决赛'][round] || '第'+(round+1)+'轮';
   
   // 清空旧简报，开始新的系列赛
   clearPlayoffGamecast();
@@ -8629,6 +8602,8 @@ function simPlayoffSeries(round, seriesIdx) {
   
   // 用递归一场一场模拟
   simOnePlayoffGame(round, seriesIdx, teamA, teamB, isMySeries, 0, 0, 0, [], [], roundName, (winsA, winsB, seriesGames, userGameStats) => {
+    runningSeries.delete(series);
+    if (STATE.season.playoffBracket !== bracket) return;
     // ===== 系列赛结束 =====
     // 🎙️ 退出直播模式，避免影响后续轮次
     STATE._livePlayoffMode = false;
@@ -8691,9 +8666,9 @@ function simPlayoffSeries(round, seriesIdx) {
       let sWA = 0, sWB = 0;
       const sGames = [];
       for (let g = 0; g < 7 && sWA < 4 && sWB < 4; g++) {
-        const gr = simulateGameNew(sTeamA, sTeamB, sb);
+        const gr = simulateGameNew(sTeamA, sTeamB, sb, 1, playoffHome(sTeamA,sTeamB,g));
         if (gr.won) sWA++; else sWB++;
-        sGames.push({ myScore: gr.scoreA, oppScore: gr.scoreB, won: gr.won, home: g < 4, qScoresA: gr.qScoresA, qScoresB: gr.qScoresB, boxScore: gr.boxScore });
+        sGames.push({ myScore: gr.scoreA, oppScore: gr.scoreB, won: gr.won, home: gr.teamAHome, qScoresA: gr.qScoresA, qScoresB: gr.qScoresB, boxScore: gr.boxScore });
       }
       const sWinner = sWA >= 4 ? sTeamA : sTeamB;
       s.winner = sWinner;
@@ -8796,7 +8771,7 @@ function simOtherConference(conf) {
     for (let g = 0; g < 7 && wA < 4 && wB < 4; g++) {
       const sA = Math.round(pA.offense * (0.5 + Math.random() * 0.5) + pA.defense * 0.3);
       const sB = Math.round(pB.offense * (0.5 + Math.random() * 0.5) + pB.defense * 0.3);
-      if ((g < 4 ? sA + 3 : sA) >= (g < 4 ? sB : sB + 3)) wA++; else wB++;
+      if (sA + (playoffHome(tA,tB,g) ? 3 : -3) >= sB) wA++; else wB++;
     }
     return wA >= 4 ? tA : tB;
   };
@@ -8807,7 +8782,7 @@ function simOtherConference(conf) {
       if (i + 1 >= roundTeams.length) { winners.push(roundTeams[i]); break; }
       winners.push(simSeries(roundTeams[i], roundTeams[i + 1]));
     }
-    roundTeams = winners;
+    roundTeams = r === 0 ? [winners[0],winners[3],winners[1],winners[2]] : winners;
   }
   return roundTeams[0];
 }
@@ -9026,9 +9001,9 @@ function showKeyGameLivePopup(keyResult, teamA, teamB, title) {
   const qA = keyResult.qScoresA || [], qB = keyResult.qScoresB || [];
   const qLabels = ['Q1', 'Q2', 'Q3', 'Q4'];
   let qHtml = '';
-  for (let q = 0; q < 4; q++) {
+  for (let q = 0; q < qA.length; q++) {
     qHtml += `<div style="display:flex;gap:4px;padding:2px 0;font-size:12px;border-bottom:1px solid var(--border);">
-      <span style="width:28px;color:var(--text-muted);font-size:10px;">${qLabels[q]}</span>
+      <span style="width:28px;color:var(--text-muted);font-size:10px;">${qLabels[q] || ('OT'+(q-3))}</span>
       <span style="flex:1;text-align:center;font-weight:700;">${qA[q] || 0}</span>
       <span style="flex:1;text-align:center;font-weight:700;">${qB[q] || 0}</span>
     </div>`;
@@ -9097,13 +9072,13 @@ function showPlayoffGamePopup(round, seriesIdx, gameIdx) {
   // 四节比分
   let quartersHtml = '';
   if (g.qScoresA && g.qScoresB) {
-    for (let q = 0; q < 4; q++) {
+    for (let q = 0; q < g.qScoresA.length; q++) {
       const qA = g.qScoresA[q] || 0;
       const qB = g.qScoresB[q] || 0;
       const myQ = isUserA ? qA : qB;
       const oppQ = isUserA ? qB : qA;
       quartersHtml += `<div style="display:flex;gap:4px;padding:3px 0;font-size:12px;border-bottom:1px solid var(--border);">
-        <span style="width:28px;color:var(--text-muted);font-size:10px;">${qLabels[q]}</span>
+        <span style="width:28px;color:var(--text-muted);font-size:10px;">${qLabels[q] || ('OT'+(q-3))}</span>
         <span style="flex:1;text-align:center;font-weight:${myQ > oppQ ? 700 : 400};color:${myQ > oppQ ? 'var(--green)' : 'var(--text-dim)'};">${myQ}</span>
         <span style="flex:1;text-align:center;font-weight:${oppQ > myQ ? 700 : 400};color:${oppQ > myQ ? 'var(--green)' : 'var(--text-dim)'};">${oppQ}</span>
       </div>`;
@@ -9265,8 +9240,8 @@ function showSeasonResults() {
     pts: Math.round(ps.pts / gp * 10) / 10,
     reb: Math.round(ps.reb / gp * 10) / 10,
     ast: Math.round(ps.ast / gp * 10) / 10,
-    stl: Math.round(ps.stl / gp),
-    blk: Math.round(ps.blk / gp),
+    stl: Math.round(ps.stl / gp * 10) / 10,
+    blk: Math.round(ps.blk / gp * 10) / 10,
     tov: Math.round(ps.tov / gp * 10) / 10,
     fgm: Math.round(ps.fgm / gp * 10) / 10,
     fga: Math.round(ps.fga / gp * 10) / 10,
@@ -9276,9 +9251,9 @@ function showSeasonResults() {
     threeA: Math.round(ps.threeA / gp * 10) / 10,
     mins: Math.round(ps.mins / gp),
   };
-  const pct = avg.fga > 0 ? (avg.fgm / avg.fga * 100).toFixed(1) : '—';
-  const threePct = avg.threeA > 0 ? (avg.threeM / avg.threeA * 100).toFixed(1) : '—';
-  const ftPct = avg.fta > 0 ? (avg.ftm / avg.fta * 100).toFixed(1) : '—';
+  const pct = ps.fga > 0 ? (ps.fgm / ps.fga * 100).toFixed(1) : '—';
+  const threePct = ps.threeA > 0 ? (ps.threeM / ps.threeA * 100).toFixed(1) : '—';
+  const ftPct = ps.fta > 0 ? (ps.ftm / ps.fta * 100).toFixed(1) : '—';
   const ovrGrade = getOvrGrade(STATE.finalOVR);
 
   // 季后赛信息
@@ -9297,9 +9272,9 @@ function showSeasonResults() {
     } else {
       playoffResult = '🏀 总决赛';
     }
-  } else if (bracket?.confChampion) {
+  } else if (bracket?.results?.some(r=>r.isMySeries)) {
     // 已进季后赛但未夺冠
-    const lastResult = bracket.results?.slice(-1)?.[0];
+    const lastResult = bracket.results.filter(r=>r.isMySeries).at(-1);
     const roundNames = ['首轮', '分区半决赛', '分区决赛'];
     if (lastResult) {
       const rn = roundNames[lastResult.round] || '季后赛';
@@ -9324,8 +9299,8 @@ function showSeasonResults() {
       pts: Math.round(po.pts / poG * 10) / 10,
       reb: Math.round(po.reb / poG * 10) / 10,
       ast: Math.round(po.ast / poG * 10) / 10,
-      stl: Math.round(po.stl / poG),
-      blk: Math.round(po.blk / poG),
+      stl: Math.round(po.stl / poG * 10) / 10,
+      blk: Math.round(po.blk / poG * 10) / 10,
       tov: Math.round(po.tov / poG * 10) / 10,
       fgm: Math.round(po.fgm / poG * 10) / 10,
       fga: Math.round(po.fga / poG * 10) / 10,
@@ -9334,8 +9309,8 @@ function showSeasonResults() {
       ftm: Math.round(po.ftm / poG * 10) / 10,
       fta: Math.round(po.fta / poG * 10) / 10,
     };
-    const poPct = poAvg.fga > 0 ? (poAvg.fgm / poAvg.fga * 100).toFixed(1) : '—';
-    const poThreePct = poAvg.threeA > 0 ? (poAvg.threeM / poAvg.threeA * 100).toFixed(1) : '—';
+    const poPct = po.fga > 0 ? (po.fgm / po.fga * 100).toFixed(1) : '—';
+    const poThreePct = po.threeA > 0 ? (po.threeM / po.threeA * 100).toFixed(1) : '—';
     
     playoffStatsHtml = `<div class="sr-section">
       <div class="sr-section-title">🏀 季后赛数据 · ${poG}场</div>
@@ -9390,7 +9365,7 @@ function showSeasonResults() {
 
       <!-- 常规赛数据 -->
       <div class="sr-section">
-        <div class="sr-section-title">📊 常规赛 · ${gp}场</div>
+        <div class="sr-section-title">📊 常规赛 · ${ps.games || 0}场</div>
         <div class="sr-stats-grid">
           <div class="sr-stat"><span class="sr-stat-val">${avg.pts}</span><span class="sr-stat-lbl">得分</span></div>
           <div class="sr-stat"><span class="sr-stat-val">${avg.reb}</span><span class="sr-stat-lbl">篮板</span></div>
@@ -9411,8 +9386,9 @@ function showSeasonResults() {
       </div>
 
       <!-- 自动保存提示 -->
-      <div style="text-align:center;padding:2px 0 10px;font-size:11px;color:var(--text-muted);">
-        💾 本赛季已自动保存 · 可随时返回首页通过『继续活动』恢复
+      <div style="text-align:center;padding:2px 0 10px;font-size:13px;color:var(--text-dim);">
+        <span role="status" id="season-save-status"></span>
+        <a href="index.html" id="season-lobby" hidden style="color:inherit;padding:10px;">返回玩法大厅</a>
       </div>
 
       <!-- 按钮 -->
@@ -9421,6 +9397,33 @@ function showSeasonResults() {
       </div>
     </div>
   `;
+  renderSeasonSaveStatus();
+}
+
+const seasonWrites = new WeakMap();
+function renderSeasonSaveStatus() {
+  const season = STATE.season;
+  const status = document.getElementById('season-save-status');
+  const link = document.getElementById('season-lobby');
+  const pending = seasonWrites.get(season);
+  if (!pending) {
+    status.textContent = STATE._careerSaved ? '已恢复本赛季存档' : '本赛季尚未结算';
+    link.hidden = !STATE._careerSaved;
+    return;
+  }
+  status.textContent = '正在保存本赛季…';
+  pending.then(ok=>{
+    if (season!==STATE.season || !status.isConnected) return;
+    link.hidden = !ok;
+    status.textContent = ok ? '本赛季已自动保存' : '保存失败，请检查浏览器存储空间。';
+    if (!ok) {
+      const retry = document.createElement('button');
+      retry.className='btn btn-sm';
+      retry.textContent='重新保存';
+      retry.onclick=()=>{ autoSaveGame(); renderSeasonSaveStatus(); };
+      status.append(retry);
+    }
+  });
 }
 
 // ==================== My Card（实时数据面板）====================
@@ -9438,8 +9441,8 @@ function renderMyCard(isFinal) {
     pts: Math.round(ps.pts / gp * 10) / 10,
     reb: Math.round(ps.reb / gp * 10) / 10,
     ast: Math.round(ps.ast / gp * 10) / 10,
-    stl: Math.round(ps.stl / gp),
-    blk: Math.round(ps.blk / gp),
+    stl: Math.round(ps.stl / gp * 10) / 10,
+    blk: Math.round(ps.blk / gp * 10) / 10,
     tov: Math.round(ps.tov / gp * 10) / 10,
     fgm: Math.round(ps.fgm / gp * 10) / 10,
     fga: Math.round(ps.fga / gp * 10) / 10,
@@ -9594,7 +9597,7 @@ function showCareerStats(tab) {
   saveCurrentSeasonToCareer();
   var c = STATE.career;
   tab = tab || 0;
-  var subText = tab === 0 ? (getCurrentSeasonLabel() + ' · ' + STATE.finalPosition + ' · OVR ' + STATE.finalOVR) : (tab === 1 ? ('生涯共 ' + c.honors.length + ' 项荣誉') : ('休赛期纪事 ' + ((c.offseasonHistory || []).length) + ' 条'));
+  var subText = tab === 0 ? ((STATE._careerSaved ? getSeasonLabel(c.seasonCount) : getCurrentSeasonLabel()) + ' · ' + STATE.finalPosition + ' · OVR ' + STATE.finalOVR) : (tab === 1 ? ('生涯共 ' + c.honors.length + ' 项荣誉') : ('休赛期纪事 ' + ((c.offseasonHistory || []).length) + ' 条'));
   document.getElementById('career-stats-sub').textContent = subText;
 
   var html = '';
@@ -9642,8 +9645,8 @@ function renderCareerStatsTab() {
     pts: Math.round(ps.pts / gp * 10) / 10,
     reb: Math.round(ps.reb / gp * 10) / 10,
     ast: Math.round(ps.ast / gp * 10) / 10,
-    stl: Math.round(ps.stl / gp),
-    blk: Math.round(ps.blk / gp),
+    stl: Math.round(ps.stl / gp * 10) / 10,
+    blk: Math.round(ps.blk / gp * 10) / 10,
     tov: Math.round(ps.tov / gp * 10) / 10,
     fgm: Math.round(ps.fgm / gp * 10) / 10,
     fga: Math.round(ps.fga / gp * 10) / 10,
@@ -9836,7 +9839,7 @@ function saveCurrentSeasonToCareer() {
     seasonNum: c.seasonCount, team: STATE.careerTeam, ovr: STATE.finalOVR,
     wins: STATE.season.wins || 0, losses: STATE.season.losses || 0,
     playerStats: JSON.parse(JSON.stringify(sp)),
-    playoffResult: playoffResult || (STATE.season.playoffBracket ? '季后赛' : '未晋级'),
+    playoffResult: playoffResult || (STATE.season.playInState?.isEliminated ? '附加赛·淘汰' : STATE.season.playoffBracket ? '季后赛' : '未晋级'),
     awards: honorList,
     eventTimeline: JSON.parse(JSON.stringify((STATE.season.events && STATE.season.events.storyTimeline) || [])),
   };
@@ -15613,7 +15616,19 @@ function renderTrainingCamp() {
   renderTrainingAttrs(tpl);
 }
 
-var MANUAL_SAVE_KEYS = ['lenf_auto_slot'];
+var MANUAL_SAVE_KEYS = ['pp_save_v2_' + PP_MODE];
+// Keep the old shared slot read-only. A cleared v2 slot is a tombstone, so the old save stays cleared.
+async function readModeSave() {
+  const current = await storageGet(MANUAL_SAVE_KEYS[0]);
+  if (current != null) return current.cleared ? null : current;
+  const legacy = await storageGet('lenf_auto_slot');
+  if (!legacy) return null;
+  try {
+    const data = typeof legacy === 'string' ? JSON.parse(legacy) : legacy;
+    const snap = data.c === 1 ? JSON.parse(await decompressText(data.d)) : data;
+    return (snap.state.mode || 'current') === PP_MODE ? legacy : null;
+  } catch (e) { return null; }
+}
 var MANUAL_SAVE_META = {};
 
 function getManualSaveSummary(slot) {
@@ -15635,7 +15650,7 @@ function storageSet(key, value) {
 }
 
 function refreshManualSaveMeta() {
-  return storageGet(MANUAL_SAVE_KEYS[0]).then(function(raw) {
+  return readModeSave().then(function(raw) {
     if (raw == null || raw === '') {
       MANUAL_SAVE_META[1] = null;
     } else {
@@ -15671,14 +15686,16 @@ function buildManualFingerprint(s) {
 function buildManualSaveSnapshot() {
   if (typeof loadPlayerAges === 'function') loadPlayerAges();
   if (!_rngState) rngReset();
-  var rawState = JSON.parse(JSON.stringify(STATE));
+  var rawState = JSON.parse(JSON.stringify(STATE, (k,v) =>
+    k === '_lineupCache' || k === '_simPowerBaseline' || k === '_enginePlayers' ? undefined : v));
   if (STATE.season && STATE.season._processedDays instanceof Set) {
     rawState.season._processedDays = Array.from(STATE.season._processedDays);
   }
   return {
     v: 1,
     savedAt: Date.now(),
-    label: (STATE.career ? '第' + (STATE.career.seasonCount + 1) + '赛季 · ' + STATE.career.currentAge + '岁' : '未开始'),
+    label: STATE._careerSaved ? getSeasonLabel(STATE.career.seasonCount) + ' · 赛季结束' :
+      getCurrentSeasonLabel() + ' · ' + STATE.career.currentAge + '岁',
     screen: (document.querySelector('.screen.active') || {}).id || '',
     hupuUser: {
       nickname: HUPU_USER.nickname || '',
@@ -15764,6 +15781,12 @@ function manualSaveGame(slot) {
 }
 
 function autoSaveGame() {
+  const pending = writeAutoSave().catch(()=>false);
+  seasonWrites.set(STATE.season,pending);
+  return pending;
+}
+
+async function writeAutoSave() {
   var c = STATE.career;
   if (!c || c.retired) return Promise.resolve(false);
   var snap;
@@ -15775,7 +15798,11 @@ function autoSaveGame() {
   var key = MANUAL_SAVE_KEYS[0];
   var raw = JSON.stringify(snap);
   function write(rawStr) {
-    return storageSet(key, rawStr).then(function() {
+    return storageSet(key, rawStr).then(async function(ok) {
+      if (!ok) return false;
+      // If the primary store failed, a lower-priority backup must not mask a stale save.
+      const stored = await storageGet(key);
+      if ((typeof stored==='string' ? stored : JSON.stringify(stored)) !== rawStr) return false;
       var meta = null;
       try { var parsed = JSON.parse(rawStr); meta = { label: parsed.label || '自动存档', savedAt: parsed.savedAt || 0 }; } catch(e) {}
       MANUAL_SAVE_META[1] = meta;
@@ -15795,7 +15822,7 @@ function autoSaveGame() {
 }
 
 function manualLoadGame(slot) {
-  storageGet(MANUAL_SAVE_KEYS[slot - 1]).then(function(raw) {
+  return readModeSave().then(function(raw) {
     if (raw == null || raw === '') {
       showManualSaveToast('暂无自动存档');
       return;
@@ -15805,7 +15832,8 @@ function manualLoadGame(slot) {
     function restoreJson(text) {
       var snap;
       try { snap = JSON.parse(text); } catch(e) { showManualSaveToast('自动存档损坏'); return; }
-      if (!snap || !snap.state) { showManualSaveToast('自动存档损坏'); return; }
+      if (!snap?.state?.career || !snap.state.season || (snap.state.mode || 'current') !== PP_MODE ||
+          (snap.league && !NBA2K_TEAMS.every(t => Array.isArray(snap.league[t])))) { showManualSaveToast('自动存档损坏'); return; }
       try {
         // STATE 与 NBA2K_DATA 是 const，只能原地清空后填充，保证所有引用仍然有效
         Object.keys(STATE).forEach(function(k) { delete STATE[k]; });
@@ -15820,6 +15848,7 @@ function manualLoadGame(slot) {
           Object.keys(NBA2K_DATA).forEach(function(k) { delete NBA2K_DATA[k]; });
           Object.assign(NBA2K_DATA, snap.league);
         }
+        clearLineupCache();
         _playerAges = snap.ages || {};
         _playerGenes = snap.genes || {};
         if (snap.rookieState) {
@@ -15838,7 +15867,11 @@ function manualLoadGame(slot) {
           var el = document.getElementById(id);
           if (el) el.remove();
         });
-        renderAfterSaveLoad(snap.screen);
+        if (STATE._careerSaved && STATE.career.offseasonEventSeason !== STATE.career.seasonCount) {
+          showSeasonResults();
+        } else {
+          renderAfterSaveLoad(snap.screen);
+        }
         renderMenuSavePanel();
         showManualSaveToast('已恢复上局游戏');
       } catch(e) {
@@ -15851,7 +15884,7 @@ function manualLoadGame(slot) {
         return;
       }
       MANUAL_SAVE_META[slot] = { label: data.label || '', savedAt: data.savedAt || 0 };
-      decompressText(data.d).then(restoreJson, function() {
+      return decompressText(data.d).then(restoreJson, function() {
         showManualSaveToast('自动存档解压失败');
       });
     } else {
@@ -15862,12 +15895,14 @@ function manualLoadGame(slot) {
 
 function manualClearSave(slot) {
   var key = MANUAL_SAVE_KEYS[slot - 1];
-  storageGet(key).then(function(raw) {
+  return readModeSave().then(function(raw) {
     if (raw == null || raw === '') {
       showManualSaveToast('暂无自动存档');
       return;
     }
-    storageSet(key, null).then(function() {
+    if (!confirm('确定清除本模式的自动存档？其他模式不受影响。')) return;
+    return storageSet(key, {cleared:true}).then(async function(ok) {
+      if (!ok || await readModeSave()) { showManualSaveToast('清除失败，请检查浏览器存储空间'); return; }
       MANUAL_SAVE_META[slot] = null;
       var trainingEl = document.getElementById('screen-training');
       if (trainingEl && trainingEl.classList.contains('active')) renderTrainingCamp();
@@ -15915,7 +15950,7 @@ function renderMenuSavePanel() {
     html += '<button class="btn btn-xs" onclick="manualClearSave(' + si + ')">清除</button>';
     html += '</div>';
   }
-  html += '<div style="font-size:10px;color:var(--text-muted);padding-top:8px;line-height:1.5;">每个赛季结束后自动保存一次，可在首页『继续活动』或这里恢复进度。</div>';
+  html += '<div style="font-size:10px;color:var(--text-muted);padding-top:8px;line-height:1.5;">每个赛季结束后自动保存一次，可在首页『继续生涯』或这里恢复进度。</div>';
   html += '</div>';
   el.innerHTML = html;
 }
@@ -15931,7 +15966,8 @@ function refreshContinueActivityButton() {
 }
 
 function clearAutoSaveStorage() {
-  storageSet(MANUAL_SAVE_KEYS[0], null).then(function() {
+  return storageSet(MANUAL_SAVE_KEYS[0], {cleared:true}).then(async function(ok) {
+    if (!ok || await readModeSave()) { showManualSaveToast('清除失败，请检查浏览器存储空间'); return; }
     MANUAL_SAVE_META[1] = null;
     refreshContinueActivityButton();
   });
@@ -15942,7 +15978,7 @@ function showLoadMenu() {
   if (existing) existing.remove();
   var html = '<div class="team-picker-overlay" id="load-menu-modal">';
   html += '<div class="team-picker-modal" style="max-width:400px;">';
-  html += '<div class="team-picker-header"><span>📂 继续活动</span><button class="team-picker-close" onclick="closeLoadMenu()">✕</button></div>';
+  html += '<div class="team-picker-header"><span>📂 继续生涯</span><button class="team-picker-close" onclick="closeLoadMenu()">✕</button></div>';
   html += '<div style="padding:14px;">';
   html += '<div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">自动存档会在每个休赛期开始新赛季前自动写入</div>';
   for (var si = 1; si <= 1; si++) {
@@ -15967,7 +16003,7 @@ function closeLoadMenu() {
 }
 
 // ==================== 主页 · 生涯档案馆 ====================
-var CAREER_ARCHIVE_KEY = 'perfect_player_career_archive_v1';
+var CAREER_ARCHIVE_KEY = ppModeKey('perfect_player_career_archive_v1');
 var CAREER_ARCHIVE_CACHE = [];
 var CAREER_ARCHIVE_READY = null;
 var CAREER_ARCHIVE_WRITE_CHAIN = Promise.resolve();
@@ -20219,6 +20255,9 @@ function scaleHurtStats(stats, severity) {
   out.fta = Math.max(0, out.fta || 0);
   out.ftm = Math.min(out.ftm || 0, out.fta);
   out.mins = Math.max(8, Math.round((stats.mins || 28) * minsFactor));
+  out.threeM = Math.min(out.threeM,out.fgm);
+  out.fga = Math.max(out.fga, out.threeA + out.fgm - out.threeM);
+  out.pts = 2*out.fgm + out.threeM + out.ftm;
   out.playedThroughInjury = true;
   out.injurySeverity = severity;
   return out;
@@ -21708,8 +21747,8 @@ function generateBuildPlayerPoster() {
     pts: Math.round(ps.pts / gp * 10) / 10,
     reb: Math.round(ps.reb / gp * 10) / 10,
     ast: Math.round(ps.ast / gp * 10) / 10,
-    stl: Math.round(ps.stl / gp),
-    blk: Math.round(ps.blk / gp),
+    stl: Math.round(ps.stl / gp * 10) / 10,
+    blk: Math.round(ps.blk / gp * 10) / 10,
     tov: Math.round(ps.tov / gp * 10) / 10,
     fgm: Math.round(ps.fgm / gp * 10) / 10,
     fga: Math.round(ps.fga / gp * 10) / 10,
@@ -21761,8 +21800,8 @@ function generateBuildPlayerPoster() {
       pts: Math.round(po.pts / poG * 10) / 10,
       reb: Math.round(po.reb / poG * 10) / 10,
       ast: Math.round(po.ast / poG * 10) / 10,
-      stl: Math.round(po.stl / poG),
-      blk: Math.round(po.blk / poG),
+      stl: Math.round(po.stl / poG * 10) / 10,
+      blk: Math.round(po.blk / poG * 10) / 10,
       tov: Math.round(po.tov / poG * 10) / 10,
     };
   }
@@ -25700,11 +25739,12 @@ if (window._sdkReady && document.getElementById('career-area')) {
 
 <script id='player-age-data' type='application/json'>[{"n":"Mouhamadou Gueye","a":27},{"n":"Keaton Wallace","a":26},{"n":"Brandon Miller","a":23},{"n":"Amen Thompson","a":22},{"n":"Cam Whitmore","a":21},{"n":"Anthony Black","a":21},{"n":"Gradey Dick","a":21},{"n":"Bilal Coulibaly","a":21},{"n":"Cason Wallace","a":21},{"n":"Keyonte George","a":21},{"n":"Brandin Podziemski","a":22},{"n":"Brice Sensabaugh","a":22},{"n":"Noah Clowney","a":21},{"n":"Julian Strawther","a":23},{"n":"Kobe Brown","a":26},{"n":"Mouhamed Gueye","a":22},{"n":"Jalen Wilson","a":25},{"n":"Julian Phillips","a":21},{"n":"Oscar Tshiebwe","a":25},{"n":"Jaylen Clark","a":24},{"n":"Rayan Rupert","a":21},{"n":"Scoot Henderson","a":21},{"n":"Jordan Miller","a":25},{"n":"Tyler Smith","a":20},{"n":"Bronny James","a":21},{"n":"Tristen Newton","a":24},{"n":"Zaccharie Risacher","a":20},{"n":"Dalton Knecht","a":24},{"n":"Tristan da Silva","a":24},{"n":"Isaiah Collier","a":21},{"n":"Yves Missi","a":21},{"n":"DaRon Holmes II","a":23},{"n":"Kyle Filipowski","a":21},{"n":"Pacome Dadiet","a":20},{"n":"Cooper Flagg","a":18},{"n":"Ryan Dunn","a":22},{"n":"Ajay Mitchell","a":23},{"n":"Jamal Shead","a":23},{"n":"Adem Bona","a":22},{"n":"Antonio Reeves","a":24},{"n":"Blake Hinson","a":24},{"n":"Dillon Jones","a":23},{"n":"Isaac Jones","a":25},{"n":"Oso Ighodaro","a":23},{"n":"Pelle Larsson","a":24},{"n":"Quinten Post","a":25},{"n":"Jahmir Young","a":25},{"n":"Cormac Ryan","a":26},{"n":"Tolu Smith","a":25},{"n":"RayJ Dennis","a":24},{"n":"Jamison Battle","a":24},{"n":"Elijah Harkless","a":25},{"n":"Ace Bailey","a":19},{"n":"Derik Queen","a":20},{"n":"Danny Wolf","a":21},{"n":"Hugo Gonzalez","a":19},{"n":"Nolan Traore","a":19},{"n":"Jase Richardson","a":20},{"n":"Nique Clifford","a":23},{"n":"Kon Knueppel","a":20},{"n":"Kasparas Jakucionis","a":19},{"n":"Collin Murray-Boyles","a":20},{"n":"Ben Saraf","a":19},{"n":"Tyrese Proctor","a":21},{"n":"Chaz Lanier","a":23},{"n":"Sion James","a":22},{"n":"Jahmai Mashack","a":22},{"n":"Max Shulga","a":23},{"n":"Kam Jones","a":23},{"n":"Taelon Peter","a":23},{"n":"Alijah Martin","a":23},{"n":"Kobe Sanders","a":23},{"n":"Javon Small","a":22},{"n":"Micah Peavy","a":24},{"n":"Jamir Watkins","a":24},{"n":"Tamar Bates","a":22},{"n":"Dylan Cardwell","a":23},{"n":"CJ Huntley","a":23},{"n":"Curtis Jones","a":24},{"n":"Myron Gardner","a":24},{"n":"Moussa Cisse","a":23},{"n":"Keshon Gilbert","a":22},{"n":"Julian Reese","a":22},{"n":"Adama Bal","a":22},{"n":"Al Horford","a":39},{"n":"Brook Lopez","a":37},{"n":"Nicolas Batum","a":36},{"n":"Taj Gibson","a":39},{"n":"Garrett Temple","a":39},{"n":"Paul George","a":35},{"n":"Bismack Biyombo","a":33},{"n":"Klay Thompson","a":35},{"n":"Tobias Harris","a":33},{"n":"Jimmy Butler","a":36},{"n":"Damian Lillard","a":35},{"n":"Andre Drummond","a":32},{"n":"Draymond Green","a":35},{"n":"Kelly Olynyk","a":34},{"n":"Kentavious Caldwell-Pope","a":32},{"n":"Giannis Antetokounmpo","a":30},{"n":"Mason Plumlee","a":35},{"n":"Steven Adams","a":32},{"n":"CJ McCollum","a":34},{"n":"Clint Capela","a":31},{"n":"Zach LaVine","a":30},{"n":"Julius Randle","a":30},{"n":"Jordan Clarkson","a":33},{"n":"Jusuf Nurkic","a":31},{"n":"Joel Embiid","a":31},{"n":"Myles Turner","a":29},{"n":"Karl-Anthony Towns","a":29},{"n":"Kristaps Porzingis","a":30},{"n":"Trey Lyles","a":28},{"n":"Norman Powell","a":32},{"n":"T.J. McConnell","a":33},{"n":"Buddy Hield","a":33},{"n":"Domantas Sabonis","a":29},{"n":"Caris LeVert","a":31},{"n":"Ivica Zubac","a":28},{"n":"Pascal Siakam","a":31},{"n":"Jayson Tatum","a":27},{"n":"Jonathan Isaac","a":28},{"n":"Jarrett Allen","a":27},{"n":"Zach Collins","a":27},{"n":"Kyle Kuzma","a":30},{"n":"Tony Bradley","a":27},{"n":"Dillon Brooks","a":29},{"n":"John Collins","a":28},{"n":"Bogdan Bogdanovic","a":33},{"n":"Luka Doncic","a":26},{"n":"Luke Kornet","a":30},{"n":"Deandre Ayton","a":27},{"n":"Goga Bitadze","a":26},{"n":"Bruce Brown","a":29},{"n":"Caleb Martin","a":30},{"n":"Trae Young","a":27},{"n":"Shai Gilgeous-Alexander","a":27},{"n":"Donte DiVincenzo","a":28},{"n":"Anfernee Simons","a":26},{"n":"Jevon Carter","a":30},{"n":"Jalen Brunson","a":28},{"n":"Moritz Wagner","a":28},{"n":"Josh Okogie","a":27},{"n":"Kevin Huerter","a":27},{"n":"Jock Landale","a":28},{"n":"Zion Williamson","a":25},{"n":"RJ Barrett","a":25},{"n":"Darius Garland","a":26},{"n":"Keldon Johnson","a":26},{"n":"Tyler Herro","a":25},{"n":"Cameron Johnson","a":29},{"n":"Matisse Thybulle","a":28},{"n":"Luguentz Dort","a":26},{"n":"Jordan Poole","a":26},{"n":"Terance Mann","a":29},{"n":"Thanasis Antetokounmpo","a":33},{"n":"John Konchar","a":29},{"n":"Javonte Green","a":32},{"n":"Patrick Williams","a":24},{"n":"Killian Hayes","a":24},{"n":"Obi Toppin","a":27},{"n":"Deni Avdija","a":24},{"n":"Precious Achiuwa","a":26},{"n":"Immanuel Quickley","a":26},{"n":"Paul Reed","a":26},{"n":"Aaron Nesmith","a":26},{"n":"Isaiah Stewart","a":24},{"n":"Sam Merrill","a":29},{"n":"Vit Krejci","a":25},{"n":"Desmond Bane","a":27},{"n":"Xavier Tillman","a":27},{"n":"Devin Vassell","a":25},{"n":"Jordan Goodwin","a":27},{"n":"Jay Huff","a":28},{"n":"Jalen Suggs","a":24},{"n":"Miles McBride","a":24},{"n":"Jericho Sims","a":26},{"n":"Quentin Grimes","a":25},{"n":"Charles Bassey","a":25},{"n":"Justin Champagnie","a":24},{"n":"Evan Mobley","a":24},{"n":"Isaiah Jackson","a":24},{"n":"Cade Cunningham","a":24},{"n":"Luka Garza","a":26},{"n":"Isaiah Livers","a":27},{"n":"Sandro Mamukelashvili","a":26},{"n":"Bones Hyland","a":25},{"n":"Jose Alvarado","a":27},{"n":"Jock Landale","a":30},{"n":"Moses Moody","a":23},{"n":"Dru Smith","a":27},{"n":"Mark Williams","a":23},{"n":"Tari Eason","a":24},{"n":"Nikola Jovic","a":22},{"n":"MarJon Beauchamp","a":23},{"n":"Jaden Hardy","a":23},{"n":"Christian Braun","a":24},{"n":"Jake LaRavia","a":23},{"n":"Dalen Terry","a":23},{"n":"Christian Koloko","a":25},{"n":"Keon Ellis","a":26},{"n":"Peyton Watson","a":23},{"n":"Dominick Barlow","a":22},{"n":"Ariel Hukporti","a":23},{"n":"Ryan Rollins","a":23},{"n":"Tyrese Martin","a":26},{"n":"Gui Santos","a":23},{"n":"Collin Gillespie","a":26},{"n":"Jamaree Bouyea","a":26},{"n":"Tyson Etienne","a":26},{"n":"Victor Wembanyama","a":21},{"n":"Jamal Cain","a":26},{"n":"Pat Spencer","a":29},{"n":"Daeqwon Plowden","a":27},{"n":"Quenton Jackson","a":27},{"n":"Jarace Walker","a":22},{"n":"Ausar Thompson","a":22},{"n":"Taylor Hendricks","a":21},{"n":"Jordan Hawkins","a":23},{"n":"Kris Murray","a":25},{"n":"Olivier-Maxence Prosper","a":23},{"n":"Jett Howard","a":22},{"n":"Dariq Whitehead","a":20},{"n":"Marcus Sasser","a":25},{"n":"Ben Sheppard","a":24},{"n":"Tristan Vukcevic","a":22},{"n":"Jordan Walsh","a":21},{"n":"Drew Timme","a":25},{"n":"Leonard Miller","a":22},{"n":"Sidy Cissoko","a":21},{"n":"Trayce Jackson-Davis","a":25},{"n":"Toumani Camara","a":25},{"n":"Jalen Slawson","a":24},{"n":"Jalen Pickett","a":26},{"n":"Colin Castleton","a":25},{"n":"Adam Flagler","a":25},{"n":"Donovan Clingan","a":21},{"n":"Stephon Castle","a":21},{"n":"Reed Sheppard","a":21},{"n":"Jared McCain","a":21},{"n":"Kyshawn George","a":21},{"n":"Tyler Kolek","a":24},{"n":"Johnny Furphy","a":20},{"n":"Jaylon Tyson","a":22},{"n":"Baylor Scheierman","a":25},{"n":"Kevin McCullar Jr.","a":24},{"n":"PJ Hall","a":23},{"n":"Branden Carlson","a":26},{"n":"Cam Spencer","a":25},{"n":"Enrique Freeman","a":25},{"n":"Harrison Ingram","a":22},{"n":"Isaiah Crawford","a":24},{"n":"Jaylen Wells","a":22},{"n":"Justin Edwards","a":21},{"n":"Keshad Johnson","a":24},{"n":"Matas Buzelis","a":21},{"n":"Zyon Pullin","a":24},{"n":"Trey Alexander","a":22},{"n":"Spencer Jones","a":24},{"n":"Emanuel Miller","a":25},{"n":"Yuki Kawamura","a":24},{"n":"Dylan Harper","a":19},{"n":"Cedric Coward","a":22},{"n":"Thomas Sorber","a":19},{"n":"Asa Newell","a":20},{"n":"Will Riley","a":19},{"n":"Rasheer Fleming","a":21},{"n":"Maxime Raynaud","a":22},{"n":"Khaman Maluach","a":19},{"n":"Ryan Kalkbrenner","a":23},{"n":"Noa Essengue","a":18},{"n":"Noah Penda","a":20},{"n":"Carter Bryant","a":20},{"n":"Joan Beringer","a":18},{"n":"Drake Powell","a":20},{"n":"Adou Thiero","a":21},{"n":"Caleb Love","a":24},{"n":"John Tonje","a":24},{"n":"Rocco Zikarsky","a":19},{"n":"Johni Broome","a":23},{"n":"Ryan Nembhard","a":22},{"n":"Tre Johnson","a":19},{"n":"Vladislav Goldin","a":24},{"n":"Chucky Hepburn","a":22},{"n":"Hunter Dickinson","a":25},{"n":"Will Richard","a":22},{"n":"Lachlan Olbrich","a":21},{"n":"Mohamed Diawara","a":20},{"n":"Amari Williams","a":23},{"n":"Brooks Barnhizer","a":23},{"n":"Chaney Johnson","a":23},{"n":"John Poulakidas","a":23},{"n":"Chris Youngblood","a":23},{"n":"Alex Antetokounmpo","a":25},{"n":"Kevin Durant","a":37},{"n":"Kyle Lowry","a":39},{"n":"Jeff Green","a":39},{"n":"Mike Conley","a":38},{"n":"Kevin Love","a":37},{"n":"DeAndre Jordan","a":37},{"n":"Russell Westbrook","a":36},{"n":"Stephen Curry","a":37},{"n":"Jrue Holiday","a":35},{"n":"Kyrie Irving","a":33},{"n":"Kawhi Leonard","a":34},{"n":"Nikola Vucevic","a":35},{"n":"Anthony Davis","a":32},{"n":"Bradley Beal","a":32},{"n":"Harrison Barnes","a":33},{"n":"Khris Middleton","a":34},{"n":"Dennis Schroder","a":32},{"n":"Seth Curry","a":35},{"n":"Rudy Gobert","a":33},{"n":"Kyle Anderson","a":32},{"n":"Marcus Smart","a":31},{"n":"Doug McDermott","a":33},{"n":"Gary Harris","a":31},{"n":"Nikola Jokic","a":30},{"n":"Aaron Gordon","a":30},{"n":"Andrew Wiggins","a":30},{"n":"Jerami Grant","a":31},{"n":"Dwight Powell","a":34},{"n":"Joe Ingles","a":38},{"n":"Nate Williams","a":73},{"n":"Bobby Portis","a":30},{"n":"Kevon Looney","a":29},{"n":"Tyus Jones","a":29},{"n":"Devin Booker","a":29},{"n":"Pat Connaughton","a":32},{"n":"Kelly Oubre Jr.","a":29},{"n":"Brandon Ingram","a":28},{"n":"Jaylen Brown","a":29},{"n":"Jamal Murray","a":28},{"n":"Kris Dunn","a":31},{"n":"Jakob Poeltl","a":30},{"n":"Dejounte Murray","a":29},{"n":"Taurean Prince","a":31},{"n":"Dorian Finney-Smith","a":32},{"n":"Fred VanVleet","a":31},{"n":"Alex Caruso","a":31},{"n":"Malik Monk","a":27},{"n":"Lauri Markkanen","a":28},{"n":"Miles Bridges","a":27},{"n":"Derrick White","a":31},{"n":"Josh Hart","a":30},{"n":"Thomas Bryant","a":28},{"n":"Luke Kennard","a":29},{"n":"Bam Adebayo","a":28},{"n":"Donovan Mitchell","a":29},{"n":"Maxi Kleber","a":33},{"n":"Aaron Holiday","a":29},{"n":"Grayson Allen","a":30},{"n":"Collin Sexton","a":27},{"n":"Mikal Bridges","a":29},{"n":"Mitchell Robinson","a":27},{"n":"Landry Shamet","a":28},{"n":"Jarred Vanderbilt","a":26},{"n":"Duncan Robinson","a":31},{"n":"Kenrich Williams","a":30},{"n":"Isaiah Hartenstein","a":27},{"n":"Jordan McLaughlin","a":29},{"n":"Drew Eubanks","a":28},{"n":"Gabe Vincent","a":29},{"n":"Haywood Highsmith","a":28},{"n":"Ja Morant","a":26},{"n":"Rui Hachimura","a":27},{"n":"Jaxson Hayes","a":25},{"n":"Coby White","a":25},{"n":"Nickeil Alexander-Walker","a":27},{"n":"Ty Jerome","a":28},{"n":"Grant Williams","a":26},{"n":"Daniel Gafford","a":27},{"n":"Nic Claxton","a":26},{"n":"Dean Wade","a":28},{"n":"Max Strus","a":29},{"n":"Amir Coffey","a":28},{"n":"Naz Reid","a":26},{"n":"Anthony Edwards","a":24},{"n":"LaMelo Ball","a":24},{"n":"Isaac Okoro","a":24},{"n":"Onyeka Okongwu","a":24},{"n":"Devin Vassell","a":25},{"n":"Jaden McDaniels","a":20},{"n":"Tre Jones","a":25},{"n":"Anthony Gill","a":33},{"n":"Nick Richards","a":28},{"n":"Isaiah Joe","a":26},{"n":"Tyrese Maxey","a":25},{"n":"Payton Pritchard","a":27},{"n":"Saddiq Bey","a":26},{"n":"Jaden McDaniels","a":25},{"n":"Zeke Nnaji","a":24},{"n":"Naji Marshall","a":27},{"n":"Tre Jones","a":25},{"n":"Josh Green","a":24},{"n":"Jalen Smith","a":25},{"n":"Tyrese Haliburton","a":25},{"n":"Corey Kispert","a":26},{"n":"Sharife Cooper","a":24},{"n":"A.J. Lawson","a":25},{"n":"Jalen Johnson","a":23},{"n":"Franz Wagner","a":24},{"n":"Sam Hauser","a":27},{"n":"Scottie Barnes","a":24},{"n":"Dalano Banton","a":24},{"n":"Ayo Dosunmu","a":25},{"n":"Tre Mann","a":24},{"n":"Josh Giddey","a":23},{"n":"Aaron Wiggins","a":26},{"n":"Trendon Watford","a":24},{"n":"Ziaire Williams","a":24},{"n":"Santi Aldama","a":24},{"n":"Alperen Sengun","a":23},{"n":"Jalen Green","a":23},{"n":"Herbert Jones","a":26},{"n":"Austin Reaves","a":27},{"n":"Mac McClung","a":27},{"n":"Davion Mitchell","a":27},{"n":"Neemias Queta","a":26},{"n":"Ethan Thompson","a":26},{"n":"Olivier Sarr","a":26},{"n":"Chet Holmgren","a":23},{"n":"Paolo Banchero","a":22},{"n":"Keegan Murray","a":25},{"n":"Shaedon Sharpe","a":22},{"n":"Jalen Duren","a":21},{"n":"Dyson Daniels","a":22},{"n":"Bennedict Mathurin","a":23},{"n":"Ousmane Dieng","a":22},{"n":"Ochai Agbaji","a":25},{"n":"Jeremy Sochan","a":22},{"n":"Blake Wesley","a":22},{"n":"Walker Kessler","a":24},{"n":"E.J. Liddell","a":25},{"n":"Trevor Keels","a":22},{"n":"Bryce McGowens","a":22},{"n":"David Roddy","a":24},{"n":"Jalen Williams","a":24},{"n":"Max Christie","a":22},{"n":"Jaylin Williams","a":23},{"n":"Josh Minott","a":23},{"n":"JD Davison","a":23},{"n":"Andrew Nembhard","a":25},{"n":"Jabari Walker","a":23},{"n":"Moussa Diabate","a":23},{"n":"Scotty Pippen Jr.","a":24},{"n":"Ron Harper Jr.","a":25},{"n":"Julian Champagnie","a":24},{"n":"Karlo Matkovic","a":24},{"n":"Simone Fontecchio","a":29}]</script>
 
-<script src="assets/js/perfect-player-awards.js?v=20261020-rotation-v2"></script>
+<script src="assets/js/perfect-player-awards.js?v=20261224"></script>
 <script src="assets/js/perfect-player-event-library.js"></script>
-<script src="assets/js/perfect-player-hupu-extensions.js?v=20261030-2026-27-build-pool"></script>
-<script src="assets/js/perfect-player-enhancements.js?v=20260809-achievement-rules-v2"></script>
-<script src="assets/js/perfect-player-youth-keygame.js?v=20260820-youth-and-keygame"></script>
-<script src="assets/js/perfect-player-expansion.js?v=20261102-expansion-v1"></script>
+<script src="assets/js/build-cards.js?v=1798074620990"></script>
+<script src="assets/js/perfect-player-hupu-extensions.js?v=20261224"></script>
+<script src="assets/js/perfect-player-enhancements.js?v=20261224"></script>
+<script src="assets/js/perfect-player-youth-keygame.js?v=20261224"></script>
+<script src="assets/js/perfect-player-expansion.js?v=20261224"></script>
 </body>
 </html>

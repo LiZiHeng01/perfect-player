@@ -9,7 +9,7 @@
     };
   }
 
-  var PROFILE_KEY = 'perfect-player-profile-v1';
+  var PROFILE_KEY = ppModeKey('perfect-player-profile-v1');
   var AVATAR_GROUPS = ['亚洲', '白人', '黑人'];
   var AVATAR_META = [];
   AVATAR_GROUPS.forEach(function (group, groupIndex) {
@@ -35,7 +35,7 @@
     window.PERFECT_PLAYER_PROFILE = profile;
     if (!profile) return;
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {}
-    try { localStorage.setItem('buildplayer_nickname', profile.name); } catch (e) {}
+    try { localStorage.setItem(ppModeKey('buildplayer_nickname'), profile.name); } catch (e) {}
     if (typeof HUPU_USER !== 'undefined') {
       HUPU_USER.loaded = true;
       HUPU_USER.requested = true;
@@ -181,11 +181,7 @@
   window.PERFECT_PLAYER_DISPLAY_BY_NAME = window.PERFECT_PLAYER_DISPLAY_BY_NAME || {};
   window.PERFECT_PLAYER_BUILD_DATA = window.PERFECT_PLAYER_BUILD_DATA || {};
   window.PERFECT_PLAYER_HISTORICAL_SURPRISE_DATA = window.PERFECT_PLAYER_HISTORICAL_SURPRISE_DATA || {};
-  window.PERFECT_PLAYER_DATA_READY = fetch('assets/data/perfect-player-pool.json?v=20261030-2026-27-build-pool')
-    .then(function (response) {
-      if (!response.ok) throw new Error('球员库加载失败：' + response.status);
-      return response.json();
-    })
+  window.PERFECT_PLAYER_DATA_READY = Promise.resolve(window.PP_BUILD_CARDS)
     .then(function (payload) {
       var report = {
         teams: 0,
@@ -201,7 +197,13 @@
         var sourceTeam = payload.teams[teamId];
         var abbr = TEAM_TO_ABBR[sourceTeam.name];
         if (!abbr || typeof NBA2K_DATA === 'undefined' || !NBA2K_DATA[abbr]) return;
-        var converted = (sourceTeam.players || []).map(convertPlayer);
+        const byId = new Map(NBA2K_DATA[abbr].map(p => [p.nbaId,p]));
+        var converted = sourceTeam.players.map(id => {
+          const p = byId.get(id);
+          if (!p) throw Error('名单与抽卡池版本不一致');
+          return {...p, _sourceKind:'current', _sourceYear:2026, _sourceLabel:payload.season,
+            _photoLocal:p.photoLocal, _photoUrl:p.photoUrl, _poolUid:'current_'+id};
+        });
         var historicalSurprises = (sourceTeam.historicalPlayers || []).map(convertPlayer);
         converted.concat(historicalSurprises).forEach(function (player) {
           window.PERFECT_PLAYER_PHOTO_BY_NAME[player.name] = player._photoLocal || player._photoUrl || '';
@@ -211,10 +213,11 @@
         window.PERFECT_PLAYER_BUILD_DATA[abbr] = converted;
         window.PERFECT_PLAYER_HISTORICAL_SURPRISE_DATA[abbr] = historicalSurprises;
         report.teams += 1;
-        if (sourceTeam.currentCount === 12 && converted.length === 12) report.teamsWithTarget12 += 1;
-        if (sourceTeam.historicalCount === 5 && historicalSurprises.length === 5) report.teamsWithHistorical5 += 1;
+        if (converted.length === 12) report.teamsWithTarget12 += 1;
+        if (historicalSurprises.length === 5) report.teamsWithHistorical5 += 1;
         report.total += converted.length + historicalSurprises.length;
       });
+      if (report.teamsWithTarget12 !== 30 || report.teamsWithHistorical5 !== 30) throw Error('球员卡不完整');
       window.PERFECT_PLAYER_POOL_REPORT = report;
       return report;
     })

@@ -1,43 +1,83 @@
-# Perfect Player
+# Perfect Player · 完美球员
 
-一个纯网页的篮球生涯模拟游戏：创建自己的球员，从现役球员与名人堂/近代全明星惊喜卡身上获取能力，完成一个虎扑风格的 NBA 单赛季。
+纯静态篮球游戏。打开 [玩法大厅](index.html) 选择玩法，或者进入 [球员资料库](index.html?mode=players) 按中英文姓名、球队查询本季数据。
 
-在线体验：
-- <https://liziheng01.github.io/perfect-player/>（当前版本）
-- <https://zyz9408.github.io/perfect-player/>（原版）
-- <https://lyhshushu.github.io/baske/>（旧版）
+| 玩法 | 规则 | 何时保存 |
+| --- | --- | --- |
+| [生涯模式](nba-perfect-player.html) | 每轮五选一，锁定 13 项属性，参加选秀并度过多个赛季。每轮有 20% 概率出现一张历史卡 | 每个赛季结算时 |
+| [巨星模式](nba-perfect-player.html?mode=superstar) | 从名人堂卡中抽取属性，每季获得更多技能点 | 每个赛季结算时 |
+| [限薪组队](index.html?mode=gm) | 100 点签下五个位置的首发，开赛前可换人。逐场选择战术，五场赢三场过关 | 每次签约、换人和比赛后 |
+| [数据竞猜](index.html?mode=quiz) | 从得分、篮板、助攻、抢断和盖帽中出十题。出场至少 10 场且场均至少 15 分钟才会入选，按显示的一位小数判定高低 | 每次答题和翻页后 |
 
-## 本地运行
+## 打开游戏
 
-这是静态网页项目，不需要 Unity 或构建工具。使用任意静态服务器打开项目根目录即可，例如：
+在仓库根目录启动本地服务器，无需构建。
 
-```bash
-python -m http.server 8035
+```powershell
+python tools/serve.py
 ```
 
-然后访问 <http://localhost:8035/>。
+访问 [本地大厅](http://127.0.0.1:8195/)。[GitHub Pages](https://liziheng01.github.io/perfect-player/) 显示已发布版本，本地修改需发布后才会上线。项目沿用 [上游项目](https://github.com/zyz9408/perfect-player)、[原版](https://zyz9408.github.io/perfect-player/) 和 [旧版](https://lyhshushu.github.io/baske/) 的部分内容。
 
-## 内容
+## 进度与兼容性
 
-- 统一篮球风格的 Perfect Player UI
-- 已移除“征服联盟”模式
-- 6 张球员大头照：亚洲 2 张、白人 2 张、黑人 2 张
-- 2026-27 单赛季：30 支球队共 521 名现役球员，评分依据为 2025-26 常规赛表现；属性来源按“随机年份 → 随机球队 → 随机球员”生成
-- 属性抽取池：30 支球队各保留 12 名现役球员，另有 5 张名人堂/近代全明星历史惊喜卡
-- 比赛、赛季模拟、奖项名单仍只使用现役球员；历史球员只在选属性阶段出现
-- 每轮固定抽取 5 人，同轮不重复；历史卡有 20% 轮次概率出现，且每轮最多 1 张
-- 历史惊喜卡优先名人堂球员，名人堂不足时使用 1984 年后全明星；特里·卡明思、诺姆·尼克松不进入历史惊喜池
-- 所有历史惊喜卡均直接读取 `assets/data/perfect-player-historical-peak-table.json` 中固定的 150 张巅峰卡；日常生成不再扫描 1–19 号名单
-- 普通重选用完后可使用最多 3 次模拟广告重选，暂不接入真实广告 SDK
-- 现役球员头像沿用虎扑 BuildPlayer 的 `NBA_PLAYER_IMAGES` → NBA player ID → `260x190` 头像接口，并已全部本地缓存
-- 2026 年 60 个选秀顺位均补齐 NBA 官方资料页大头照；官方 CDN 尚未更新的少数新秀使用 NBA 官方选秀媒体肖像，不使用灰色占位剪影
-- NBA CDN 缺少头像的现役球员使用 ESPN 官方球员资料大头照，并缓存到 `assets/images/Player/espn-current/`
-- 历史惊喜球员头像由 NBA CDN 批量抓取并本地化，灰色占位图自动替换为项目历史缓存或公开真实肖像；历史缓存中的特里·卡明思、诺姆·尼克松头像也已补齐
-- 2026-27 名单中未进入官方头像清单的新秀/新援，也会在生成名单时下载并缓存官方或 ESPN 头像
-- 头像与游戏数据均从网页本地资源加载
-- `tools/generate_ai_avatars.py` 可使用 DashScope API 重新生成头像；API Key 只从环境变量读取，不写入仓库
+- 保存位置是当前浏览器的 IndexedDB 和 localStorage。沿用相同的浏览器、协议、主机和端口才能看到原存档。清理网站数据会丢失进度。
+- 生涯和巨星各有一个赛季存档，分别为 `pp_save_v2_current` 和 `pp_save_v2_superstar`。赛季中途离开会回到最近一次结算，建议等总结页提示保存成功后再返回大厅。新开生涯在第一次结算时覆盖本模式的旧存档。
+- 旧版共享存档 `lenf_auto_slot` 只在对应玩法没有新档时读取，缺失玩法标识时归入生涯。旧档保留存档内的联盟和球员成长情况。清除单个模式的存档不会删除另一模式，也不会再次读出已清除的旧档。
+- 角色、球探点、成就、收藏、结局、历史榜单各自独立。以前共用的记录保留在生涯，巨星模式为这些记录使用 `superstar_` 前缀。
+- 限薪组队和数据竞猜分别使用 `pp_manager_v1` 与 `pp_quiz_v1`。发布新数据快照后，这两个玩法重开本局以免混用名单或答案，最高成绩保留。
 
-## 扩展玩法：战术目标 · 传奇图鉴 · 生涯结局
+## 真实数据和模拟数据
+
+| 内容 | 依据与限制 |
+| --- | --- |
+| 现役名单 | [NBA 各队官网](https://www.nba.com/team/1610612747/roster) 的归属、年龄、身高和球龄。按同队同名匹配 ESPN ID，有歧义时中止生成 |
+| 现实统计 | [ESPN 常规赛统计](https://www.espn.com/nba/stats/player) 的赛季总数除以出场数，包含转队前数据。缺失显示“本季暂无样本” |
+| 赛程 | [ESPN 赛程](https://www.espn.com/nba/schedule) 按美国东部日期汇总，核对主客双方，排除 NBA 杯决赛。第一季使用 2026–27 赛程，后续虚拟赛季复用比赛间隔 |
+| 总评与技能 | 游戏估值。沿用固定上赛季基线，新增球员按选秀顺位、位置或模板估算。本季出场至少 60 分钟后，按样本量调整总评、篮板、传球、盖帽、三分和终结。游戏主位置也由模板划分 |
+| 模拟数据 | 限薪点数、历史巅峰能力、比赛结果、奖项、剧情和未来新秀都是游戏设定。完整新赛季的常规赛奖项使用模拟技术统计，缺少完整记录的旧档可能用估算值补足 |
+
+2026-12-24 快照包含 30 队、527 名现役球员和 1,230 场常规赛。494 人有统计，33 人缺少样本，421 人达到了评分调整门槛。抓取时间和各队来源保存在[数据快照](assets/data/nba-2026-27-espn-rosters.json)，未匹配的球员和来源分歧见[核对报告](assets/data/nba-2026-27-roster-report.json)。网页读取本地快照，实际更新日期以大厅为准。
+
+抽卡池每队选 12 名现役球员，优先覆盖五个位置。抽卡和比赛共用同一份初始评分。150 张历史卡从[历史巅峰表](assets/data/perfect-player-historical-peak-table.json)读取，只用于属性选择和图鉴。
+
+## 更新 2026–27 数据
+
+使用支持内置 `fetch` 的 Node.js。日常更新只需运行第一条命令。
+
+```powershell
+node tools/update_2026_27_rosters.mjs --refresh
+```
+
+脚本核对赛季、身份、统计、比赛场次和本地头像后，生成名单、赛程、评分、卡池和报告，并同步两个页面的数据版本。抓取或校验失败时保留原先的快照。请把生成的静态文件一起发布。
+
+```powershell
+# 联网预检，不写文件
+node tools/update_2026_27_rosters.mjs --refresh --dry-run
+# 使用本地快照和固定评分基线重建
+node tools/update_2026_27_rosters.mjs
+# 仅检查现有数据及生成结果
+node tests/season-data.mjs
+```
+
+固定基线在 `assets/data/nba-2025-26-rating-baseline.json`。脚本从这份基线重新计算，同一份快照重复执行不会累计加成。只改历史巅峰表时可用 `node tools/update_2026_27_build_pool.mjs` 重建卡池 JSON 和浏览器脚本。
+
+## 回归测试
+
+基础校验依赖 Node.js。浏览器测试还需要 Python、Playwright 和 Chrome 或 Edge，测试会启动独立的本地服务并使用临时浏览器环境。
+
+```powershell
+node tests/season-data.mjs
+node tests/current-ratings-simulation.js
+node tests/perfect-player-sixthman-regression.js
+node tests/perfect-player-smoke.js --port 8185
+node tests/perfect-player-hupu-smoke.js --port 8182
+node tests/perfect-player-expansion-smoke.js --port 8183
+```
+
+`perfect-player-smoke.js` 覆盖四种玩法的进度隔离、整局组队和竞猜、真实场均、完整常规赛、关键比赛、附加赛、写入失败重试和旧存档兼容。常规赛测试禁用随机事件并设置三场伤停，便于逐场核对数据。浏览器截图输出在 `output/` 下。
+
+## 生涯和巨星的扩展玩法
 
 扩展内容集中在 `assets/js/perfect-player-expansion.js`，在 `perfect-player-youth-keygame.js` 之后加载。模块不重写主引擎，只包裹现有的比赛模拟、赛季保存与退役结算函数。
 
@@ -55,7 +95,7 @@ python -m http.server 8035
 
 ### 赛季目标
 
-每个战术生成 3 个赛季目标：1 个胜场目标 + 1 个战术风格目标 + 1 个季后赛/荣誉目标。目标随球队实力、球员总评、年龄和上赛季胜场缩放。
+每套战术包含胜场、战术风格和季后赛或荣誉三项目标。目标随球队实力、球员总评、年龄和上赛季胜场缩放。
 
 - 每完成 1 项获得对应球探点（40 / 40 / 50）
 - 参与结算额外获得 10 球探点
@@ -76,36 +116,7 @@ python -m http.server 8035
 
 ### 生涯结局图鉴
 
-退役结算时根据生涯荣誉与数据分类出最多 3 个永久结局，共 13 种，包括 GOAT 之神、王朝缔造者、一人一城、三万分先生、防守之神、常青树、流浪巨星、悲情英雄、MVP 收割机、全明星常客、名人堂传奇、冠军拼图与职业球员。结局跨存档永久保存，并记录达成次数。
-
-### 持久化
-
-- `pp_scout_v1`：球探点、免费卡包、保底计数、卡牌、套卡、结局、目标历史（跨生涯）
-- `career.expansion.seasons[赛季号]`：战术、目标、结算状态与结果（随主存档保存）
-- 主菜单“我的收藏”面板和 `PP_EXP` 调试 API（`openVault`、`openTacticsLab`、`buyPack`、`getMeta`、`getCards`、`getSeasonState`、`generateGoals`、`settleSeasonGoals`、`classifyEndings`、`recordCareerEndings` 等）可用于手动验证
-
-回归测试：
-
-```powershell
-node tests/perfect-player-expansion-smoke.js --port 8044
-node tests/perfect-player-hupu-smoke.js --port 8039
-```
-
-## 2026-27 名单更新
-
-- 现役名单：ESPN 2026-27 球队 roster API，30 支球队共 521 人
-- 评分依据：回归球员保留 2025-26 常规赛表现评分；2026 新秀按选秀顺位曲线生成，16 名新援单独建模
-- 选秀资料：ESPN 2026 NBA Draft API（60 个顺位，使用 `overall` 而非每轮重排的 `pick`）
-- 数据审计：`assets/data/nba-2026-27-roster-report.json`，包含 436 名回归球员、69 名新秀、16 名新援和 89 名离队球员
-- 建球员精选池同步刷新：每队 12 人，共 360 名现役球员，其中 32 名是 2026 新秀；150 张历史巅峰卡保持不变
-- 缓存源文件：`assets/data/nba-2026-27-espn-rosters.json`、`assets/data/nba-2026-27-draft.json`
-
-```powershell
-node tools/update_2026_27_rosters.mjs --refresh
-node tools/update_2026_27_build_pool.mjs
-```
-
-这是 2026-27 的一次性迁移工具，会读取上一赛季的名单和评分作为基线。重复生成前需先从 git 恢复上赛季的 `script-01` 与 `current-player-ratings-2026.js`，否则工具会直接报错，避免把全部球员误判为回归球员。
+退役结算时根据生涯荣誉与数据分类出最多 3 个永久结局，共 13 种，包括 GOAT 之神、王朝缔造者、一人一城、三万分先生、防守之神、常青树、流浪巨星、悲情英雄、MVP 收割机、全明星常客、名人堂传奇、冠军拼图与职业球员。结局在当前模式跨生涯保存，并记录达成次数。
 
 ## 头像生成 API
 
@@ -116,25 +127,9 @@ python tools/generate_ai_avatars.py
 
 脚本默认使用 DashScope 的 `wan2.2-t2i-plus`，也支持通过 `DASHSCOPE_BASE_URL`、`DASHSCOPE_WORKSPACE_ID` 和 `DASHSCOPE_REGION` 配置兼容环境。
 
-## 精选名单与头像来源
-
-```powershell
-python tools/build_perfect_player_pool.py
-python tools/fetch_hupu_current_headshots.py
-python tools/fetch_historical_headshots.py
-```
+## 头像来源
 
 虎扑参考页：<https://activity-static.hupu.com/colorbox-activities/activity-project-ai-1783761934042/__ai_app.html>。
 现役头像模板：`https://cdn.nba.com/headshots/nba/latest/260x190/{nbaId}.png`。
 历史头像来源模板：`https://cdn.nba.com/headshots/nba/latest/1040x760/{nbaId}.png`。下载后的静态图片随网页发布，运行时不依赖外部头像接口。
 2026 选秀头像清单：`assets/data/official-headshot-manifest.json`；抓取脚本：`tools/fetch-official-headshots.js`。
-
-## Current historical-player rules
-
-- Historical surprise cards are drawn with a 20% chance, with at most one historical card per round.
-- The 150 peak cards are frozen in `assets/data/perfect-player-historical-peak-table.json` (30 teams × PG/SG/SF/PF/C).
-- Normal pool builds read that table directly and do not scan `rosters01.csv` through `rosters19.csv` to recalculate peak cards.
-
-## 依赖来源
-
-- 原项目（Perfect Player 上游仓库）：<https://github.com/zyz9408/perfect-player>

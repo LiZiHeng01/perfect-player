@@ -17,7 +17,7 @@
   // 成就数据独立持久化（与主存档解耦），localStorage 直存。
   // 已经合法解锁的成就是跨生涯保留的；但“3 座 MVP / 3 座总冠军”这类
   // 累计条件必须先在同一次生涯中达成，不能把多个新存档的次数相加。
-  var ACH_KEY = 'pp_achievements_v1';
+  var ACH_KEY = ppModeKey('pp_achievements_v1');
 
   var PP_FX = window.PP_FX = {};
 
@@ -487,7 +487,7 @@
   // 玩法：解锁成就累计"传承点(LP)"，在传承祭坛把 LP 投入永久强化。
   // 每次开启新生涯(揭晓球员时)按已购强化，给初始属性/OVR 永久加成——即"重生奖励"。
   // 设计要点：LP 由成就稀有度决定，跨生涯保留；强化可叠加但有上限，避免破坏平衡。
-  var LEGACY_KEY = 'pp_legacy_v1';
+  var LEGACY_KEY = ppModeKey('pp_legacy_v1');
   var LEGACY_SCHEMA_VERSION = 2;
   var LP_BY_RARITY = { common: 1, rare: 2, epic: 4, legend: 8 };
 

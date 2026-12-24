@@ -49,7 +49,7 @@
 
   function candidateKey(player, team) {
     if (player && player._isUser) return '__USER__';
-    var identity = player && (player.nameEN || player.name || player.cname);
+    var identity = player && (player.name || player.nameEN || player.cname);
     return 'player:' + String(identity || team || 'unknown').toLowerCase();
   }
 
@@ -179,24 +179,13 @@
     return n(player._enterYear, -1) === seasonStart;
   }
 
-  function syntheticPrior(candidate, seasonKey) {
-    if (candidate.isRookie) return null;
-    var age = n(candidate.age, 26);
-    var development = age <= 21 ? 0.78 : age === 22 ? 0.84 : age === 23 ? 0.89 : age === 24 ? 0.93 : age === 25 ? 0.96 : 0.985;
-    if (age >= 30) development = 1.01;
-    development *= 0.98 + hash01(seasonKey + '|prior|' + candidate.key) * 0.04;
-    return {
-      pts:round1(candidate.pts * development),
-      reb:round1(candidate.reb * (0.97 + (development - 0.9) * 0.25)),
-      ast:round1(candidate.ast * development),
-      stl:round1(candidate.stl * 0.98),
-      blk:round1(candidate.blk * 0.98),
-      tov:round1(candidate.tov * Math.min(1.05, 2 - development)),
-      ts:clamp(candidate.ts - (age <= 24 ? 0.012 : 0.003), 0.45, 0.68),
-      minutes:clamp(candidate.minutes - (age <= 24 ? 3.5 : 0.5), 10, 38),
-      games:clamp(candidate.games + Math.round((hash01(seasonKey + '|prior-gp|' + candidate.key) - 0.5) * 8), 45, 82),
-      ovr:clamp(candidate.ovr - (age <= 21 ? 4 : age <= 23 ? 3 : age <= 25 ? 2 : 0), 50, 99)
-    };
+  function fromSeasonTotals(t, player) {
+    const games=t.games;
+    const attempts=t.fga+.44*t.fta;
+    const stats={pos:String(player.pos || 'SF').split('/')[0].trim(),minutes:round1(t.mins/games),
+      ts:attempts ? t.pts/(2*attempts) : 0};
+    ['pts','reb','ast','stl','blk','tov'].forEach(k=>{stats[k]=round1(t[k]/games);});
+    return stats;
   }
 
   function buildLeagueCandidates(teamContexts) {
@@ -210,11 +199,14 @@
         if (!player || player._isUser) return;
         var role = getRotationRole(team, player);
         if (role.minutes < 10) return;
-        var games = leagueGamesFor(player, seasonKey);
-        var starts = role.starter
+        const fullLog = STATE.season._loggedGames === 1230;
+        const totals = fullLog && STATE.season.leagueTotals['player:'+player.name];
+        if (fullLog && !totals) return;
+        var games = totals ? totals.games : leagueGamesFor(player, seasonKey);
+        var starts = totals ? totals.starts : role.starter
           ? Math.max(0, games - Math.floor(hash01(seasonKey + '|starts|' + candidateKey(player)) * 5))
           : Math.floor(hash01(seasonKey + '|bench-starts|' + candidateKey(player)) * Math.min(12, games * 0.18));
-        var stats = estimatedLeagueStats(player, role, seasonKey);
+        var stats = totals ? fromSeasonTotals(totals,player) : estimatedLeagueStats(player, role, seasonKey);
         var key = candidateKey(player, team);
         var candidate = {
           key:key,
@@ -228,7 +220,7 @@
           isRookie:isLeagueRookie(player, seasonStart),
           isUser:false,
           games:games,
-          eligibleGames:stats.minutes >= 20 ? games : (stats.minutes >= 15 ? Math.min(2, games) : 0),
+          eligibleGames:totals ? totals.twenty + Math.min(2,totals.fifteen) : stats.minutes >= 20 ? games : (stats.minutes >= 15 ? Math.min(2, games) : 0),
           seasonEndingException:false,
           minutes:stats.minutes,
           starts:starts,
@@ -251,7 +243,9 @@
           leagueRank:context.leagueRank,
           teamDefense:context.teamDefense
         };
-        candidate.prior = history[key] || syntheticPrior(candidate, seasonKey);
+        const saved = history[key];
+        candidate.prior = seasonStart===2026 ? window.PP_PRIOR_SEASON?.[player.espnId] || null :
+          saved && parseInt(saved.seasonKey,10)===seasonStart-1 ? saved : null;
         candidates.push(candidate);
       });
     });
@@ -695,7 +689,7 @@
   function calculateRealisticSeasonAwards() {
     try {
       var playerStats = STATE.season && STATE.season.playerStats;
-      if (!playerStats || !n(playerStats.games)) return;
+      if (!playerStats || (!n(playerStats.games) && STATE.season._loggedGames !== 1230)) return;
       var seasonKey = currentAwardSeasonKey();
       if (STATE.season._awardVotingKey === seasonKey && (STATE.season.awards || []).some(function(award) { return award && award.act === 'mvp'; })) return;
 
@@ -736,6 +730,7 @@
       STATE.season.awardVoting = {
         version:AWARD_ENGINE_VERSION,
         season:seasonKey,
+        source:STATE.season._loggedGames===1230 ? 'box-scores' : 'estimated-legacy',
         voters:100,
         eligibilityRule:'MVP/DPOY/MIP/最佳阵容/最佳防守阵容：65场（每场至少20分钟，最多两场可为15-19分钟；赛季报销例外为62场）',
         ballotPoints:{ mvp:[10,7,5,3,1], other:[5,3,1], allNBA:[5,3,1], allDefense:[2,1], allRookie:[2,1] },

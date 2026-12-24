@@ -161,8 +161,9 @@ async function main() {
   assert.ok(derrickRose.source.code >= 1 && derrickRose.source.code <= 19, '历史巅峰来源必须落在 1-19 号名单');
   assert.equal(derrickRose.source.peakTemplate, undefined, '历史巅峰不应再标记为名单 19 模板');
 
-  const port = 8042;
-  const server = spawn('python', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], {
+  const portIndex = process.argv.indexOf('--port');
+  const port = portIndex === -1 ? 8042 : Number(process.argv[portIndex+1]);
+  const server = spawn('python', ['tools/serve.py', String(port)], {
     cwd: root,
     windowsHide: true,
     stdio: 'ignore'
@@ -192,13 +193,18 @@ async function main() {
       if (response.status() >= 400) badResponses.push(response.status() + ' ' + response.url());
     });
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForSelector('.modes .mode');
+    assert.equal(await page.locator('.modes .mode').count(),4);
+    await page.click('a[href="nba-perfect-player.html"]');
     await page.waitForURL(/\/nba-perfect-player\.html(?:[?#]|$)/, { timeout: 10000 });
     await page.waitForSelector('#screen-menu.active');
     await page.waitForFunction(() => window.PERFECT_PLAYER_POOL_REPORT && window.PERFECT_PLAYER_POOL_REPORT.total === 510);
 
-    assert.equal(await page.locator('.feature-card').count(), 2, '首页应保留生涯模式与巨星模式两张入口');
+    assert.equal(await page.locator('.feature-card').count(), 1, '生涯与巨星分别进入独立页面');
     assert.ok((await page.textContent('.hero-data-badge')).includes('2026-27 现役名单'), '首页应展示当前名单版本');
-    assert.ok((await page.textContent('.hero-data-badge')).includes('2025-26 表现评分'), '首页应展示评分依据');
+    const snapshot = require('../assets/data/nba-2026-27-espn-rosters.json');
+    const sourcePlayers = Object.values(snapshot.teams).flat();
+    assert.ok((await page.textContent('.hero-data-badge')).includes(snapshot._meta.fetchedAt.slice(0,10)));
     assert.equal(await page.evaluate(() => window.NBA_2026_27_ROSTERS_APPLIED), true, '2026-27 名单应在页面启动时应用');
     assert.equal(await page.locator('#career-archive-btn').count(), 1, '生涯档案馆入口应只挂在主页生涯卡内');
     assert.equal(await page.locator('#screen-achievements').count(), 0, '征服联盟占位页应移除');
@@ -381,7 +387,7 @@ async function main() {
     assert.equal(poolSeparation.lineupHistorical, 0, '比赛轮换不应出现经典球员');
     const leagueHeadshots = await page.evaluate(() => {
       const current = NBA2K_TEAMS.flatMap(team => NBA2K_DATA[team] || []);
-      const draftedRookies = DRAFT_CLASS_2026.map(item => (NBA2K_DATA[item.team] || []).find(player => player.cname === item.cn));
+      const draftedRookies = current.filter(p=>p.draftPick).sort((a,b)=>a.draftPick-b.draftPick);
       const rookies = draftedRookies.filter(Boolean);
       return {
         currentCount: current.length,
@@ -391,9 +397,9 @@ async function main() {
         rookieStyle: rookies[0] ? getPlayerHeadshotStyle(rookies[0], 44) : ''
       };
     });
-    assert.equal(leagueHeadshots.currentCount, 521, '正式名单应为 2026-27 的 521 名现役球员');
+    assert.equal(leagueHeadshots.currentCount, sourcePlayers.length, '正式名单应与 NBA 快照一致');
     assert.deepEqual(leagueHeadshots.currentMissing, [], '正式比赛名单的球员应全部有头像来源');
-    assert.equal(leagueHeadshots.rookieCount, 52, '已进入 2026-27 名单的选秀球员应全部保留');
+    assert.equal(leagueHeadshots.rookieCount, sourcePlayers.filter(p=>officialHeadshots.draft2026.some(m=>m.nbaId===p.nbaId)).length, '已进入 2026-27 名单的选秀球员应全部保留');
     assert.deepEqual(leagueHeadshots.rookieMissing, [], '2026 新秀应全部有官方头像缓存');
     assert.ok(leagueHeadshots.rookieStyle.includes('assets/images/Player/rookies-2026/rookie-01.jpg'), '2026 新秀头像应使用 NBA 官方资料页肖像缓存');
     const generatedRookiePhotos = await page.evaluate(() => Array.from({ length: 100 }, () => nextGeneratedRookiePortrait()));

@@ -17,7 +17,7 @@
 
   var PPX = window.PP_EXP = window.PP_EXP || {};
   var VERSION = '1.0.0';
-  var META_KEY = 'pp_scout_v1';
+  var META_KEY = ppModeKey('pp_scout_v1');
   var META_SCHEMA = 1;
   var PACK_COST = 100;
   var PACK_SIZE = 5;
@@ -1556,7 +1556,7 @@
 
   function installSimulationHooks() {
     wrapGlobal('simulateGameNew', function (orig) {
-      return function (teamA, teamB, seedBonus, probMultiplier) {
+      return function (teamA, teamB, seedBonus, probMultiplier, home) {
         var s = gameState();
         var t = currentTactic();
         var pm = probMultiplier;
@@ -1566,7 +1566,7 @@
           else if (teamB === s.careerTeam) pm = basePm / (1 + t.winBonus);
         }
         return withTacticBoost(function () {
-          return orig.call(window, teamA, teamB, seedBonus, pm);
+          return orig.call(window, teamA, teamB, seedBonus, pm, home);
         });
       };
     });
@@ -1601,7 +1601,7 @@
         }
         var stats = orig.call(window, useAttrs, gameResult, isPlayoff);
         try {
-          if (s && s.season && stats && (attrs === s.attrs || (attrs && attrs._ppxHurt))) {
+          if (s && s.season && stats && (attrs === s.attrs || (attrs && (attrs._ppxHurt || attrs._injurySeverity)))) {
             if (!Array.isArray(s.season._ppxGameStats)) s.season._ppxGameStats = [];
             s.season._ppxGameStats.push({
               pts: num(stats.pts), reb: num(stats.reb), ast: num(stats.ast),

@@ -207,6 +207,7 @@
       allP.forEach(function (p) { if (starters.indexOf(p) < 0 && bench.indexOf(p) < 0 && bench.length < 5) bench.push(p); });
     }
 
+    bench = bench.filter(p=>!starters.includes(p));
     var startList = starters.slice(0, 5).map(function (p) { return buildKeyPlayer(p, teamAbbr); });
     var benchList = bench.slice(0, 5).map(function (p) { return buildKeyPlayer(p, teamAbbr); });
     var players = startList.concat(benchList);
@@ -721,7 +722,7 @@
 
   function findSubPlayer(previousPlayer, team) {
     var bench = team.benchPlayers[previousPlayer.position];
-    if (bench && bench !== previousPlayer && bench.canOnCourt) return bench;
+    if (bench && !bench.isOnCourt && bench !== previousPlayer && bench.canOnCourt) return bench;
     for (var i = 0; i < team.players.length; i++) {
       var p = team.players[i];
       if (p !== previousPlayer && p.canOnCourt && !p.isOnCourt) return p;
@@ -738,7 +739,8 @@
         sub.isOnCourt = true;
         sub.hasBeenOnCourt = true;
         sub.currentStintSeconds = 0;
-        teamOnCourt[previousPlayer.position] = sub;
+        const slot = Object.keys(teamOnCourt).find(k=>teamOnCourt[k]===previousPlayer);
+        if (slot) { teamOnCourt[slot]=sub; sub.position=slot; }
       }
     }
   }
@@ -871,31 +873,26 @@
 
   // ---------- 轮换 ----------
   function ensureOnCourt(team, teamOnCourt, isStarters) {
-    var positions = ['PG', 'SG', 'SF', 'PF', 'C'];
-    positions.forEach(function (pos) {
-      var cur = teamOnCourt[pos];
-      var desired = (isStarters ? team.starters : team.benchPlayers)[pos];
-      if (cur && cur.isOnCourt && cur.canOnCourt && ((isStarters && cur.rotationType === 1) || (!isStarters && cur.rotationType === 2))) return;
-      // 需要轮换
-      if (cur) { cur.isOnCourt = false; cur.currentStintSeconds = 0; }
-      if (desired && desired.canOnCourt && !desired.isOnCourt) {
-        desired.isOnCourt = true;
-        desired.hasBeenOnCourt = true;
-        desired.currentStintSeconds = 0;
-        teamOnCourt[pos] = desired;
-      } else if (desired && desired.canOnCourt) {
-        // desired 已在场（如换防占位），保持现状
-      } else {
-        // desired 不可用（六犯离场），找替补
-        var sub = findSubPlayer(desired || cur, team);
-        if (sub && sub.canOnCourt) {
-          sub.isOnCourt = true;
-          sub.hasBeenOnCourt = true;
-          sub.currentStintSeconds = 0;
-          teamOnCourt[pos] = sub;
-        }
-      }
-    });
+    const rotation = isStarters ? team.starters : team.benchPlayers;
+    const slots = ['PG','SG','SF','PF','C'];
+    const next = {};
+    for (const slot of slots) {
+      const p=rotation[slot];
+      if (p?.canOnCourt && !Object.values(next).includes(p)) next[slot]=p;
+    }
+    for (const slot of slots) {
+      if (!next[slot]) next[slot]=team.players.find(p=>p.canOnCourt && !Object.values(next).includes(p))
+        || team.players.find(p=>!Object.values(next).includes(p));
+    }
+    team.players.forEach(p=>{p.isOnCourt=false;});
+    for (const slot of slots) {
+      const p=next[slot];
+      p.position=slot;
+      p.isOnCourt=true;
+      p.hasBeenOnCourt=true;
+      p.currentStintSeconds=0;
+      teamOnCourt[slot]=p;
+    }
   }
 
   // ---------- 逐回合 ----------
@@ -1051,13 +1048,14 @@
   function playQuarter(state) {
     var quarterStart = state.quarterTime;
     while (state.quarterTime > 0) {
-      // 8 分钟整轮换：首发 ↔ 替补
-      if (quarterStart - state.quarterTime >= K.ROTATION_START_SECONDS && !state._rotated) {
-        state._rotated = true;
-        ensureOnCourt(state.team1, state.team1OnCourt, false);
-        ensureOnCourt(state.team2, state.team2OnCourt, false);
-      } else if (quarterStart - state.quarterTime < K.ROTATION_START_SECONDS && state._rotated) {
-        // 不可能往回走，忽略
+      // 第四节让首发收官，加时不进行整组换人。
+      const elapsed=quarterStart-state.quarterTime;
+      const useBench=state.currentQuarter===4 ? elapsed>=240 && elapsed<480 :
+        state.currentQuarter<=3 && elapsed>=K.ROTATION_START_SECONDS;
+      if (useBench !== state._rotated) {
+        state._rotated=useBench;
+        ensureOnCourt(state.team1,state.team1OnCourt,!useBench);
+        ensureOnCourt(state.team2,state.team2OnCourt,!useBench);
       }
       playPossession(state);
     }
@@ -1118,10 +1116,8 @@
       state.team1.quarterFoul = 0;
       state.team2.quarterFoul = 0;
       state._rotated = false;
-      if (q === 3) {
-        ensureStartersAtQuarterStart(t1, state.team1OnCourt);
-        ensureStartersAtQuarterStart(t2, state.team2OnCourt);
-      }
+      ensureStartersAtQuarterStart(t1, state.team1OnCourt);
+      ensureStartersAtQuarterStart(t2, state.team2OnCourt);
       playQuarter(state);
       state.team1Scores.push(t1.totalScore);
       state.team2Scores.push(t2.totalScore);
@@ -1130,7 +1126,7 @@
 
     // 加时
     var ot = 0;
-    while (t1.totalScore === t2.totalScore && ot < 3) {
+    while (t1.totalScore === t2.totalScore) {
       ot++;
       state.currentQuarter = 4 + ot;
       state.quarterTime = 300;
@@ -1144,7 +1140,7 @@
       state.team2Scores.push(t2.totalScore);
       pbpLog(state, '—— 加时赛 结束 ——');
     }
-    if (t1.totalScore === t2.totalScore) t1.totalScore++;
+
 
     // 每节得分（非累计）
     var perQ1 = [];
@@ -1180,6 +1176,10 @@
     var boxScore = {};
     boxScore[teamA] = buildBoxScoreRows(t1);
     boxScore[teamB] = buildBoxScoreRows(t2);
+    for (const team of [t1,t2]) {
+      const minutes=allocateIntegerTotal(240+25*ot,team.players.map(p=>p.secondsPlayed));
+      boxScore[team.abbr].forEach((row,i)=>{row.mins=minutes[i];});
+    }
     // 把引擎生成的数据合入生成我的数据时的 boxScore（若用户队为 teamA）
     var pace = Math.round(state.totalGameTime > 0 ? (48 * 60 * 2 / Math.max(1, state.totalGameTime / Math.max(1, state.team1Scores.length))) / 1 : 99);
     var totalPoss = 0;
@@ -1190,7 +1190,7 @@
     return {
       won: won,
       scoreA: scoreA, scoreB: scoreB,
-      qScoresA: perQ1.slice(0, 4), qScoresB: perQ2.slice(0, 4),
+      teamAHome:homeIsTeam1, qScoresA:perQ1, qScoresB:perQ2,
       keyEvents: keyEvents,
       ot: ot,
       highlight: ot > 0 || margin <= 3 || keyEvents.indexOf('💥 爆冷！') >= 0,
@@ -1250,7 +1250,7 @@
     var isKey = isKeyPlayoffGameContext(Number(winsA) || 0, Number(winsB) || 0, Number(gameNum) || 0);
     if (isKey && typeof window.simulateKeyGameNew === 'function') {
       var keyResult = window.simulateKeyGameNew(teamA, teamB, {
-        teamAHome: (Number(gameNum) || 0) < 4,
+        teamAHome: playoffHome(teamA,teamB,gameNum),
         seedBonus: seedBonus || 0,
         probMultiplier: probMultiplier,
         isPlayoff: true,
@@ -1262,7 +1262,7 @@
       }
     }
     if (typeof window.simulateGameNew === 'function') {
-      return window.simulateGameNew(teamA, teamB, seedBonus, probMultiplier);
+      return window.simulateGameNew(teamA, teamB, seedBonus, probMultiplier, playoffHome(teamA,teamB,gameNum));
     }
     return null;
   };
